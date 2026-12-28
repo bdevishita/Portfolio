@@ -152,3 +152,15 @@
 .lab .item:hover .m-crab .crab-cover{transform:rotateY(-6deg) rotateX(2deg)}
 .lab .hero .m-crab .crab-cover{height:88%}
 @media(prefers-reduced-motion:reduce){.lab .m-crab .crab-cover{transition:none}}
+
+/* 52 week saving challenge: a fanned stack of savings cards */
+.lab .m-save{background:#fff4d8;color:#16233a}
+.lab .m-save .sv-stack{position:relative;width:min(46%,260px);min-width:120px;aspect-ratio:16/11;margin-top:8%}
+.lab .m-save .sv-card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:8% 9%;border-radius:16px;box-shadow:0 -6px 18px rgba(22,35,58,.16);font-weight:700;font-size:clamp(10px,1.3vw,15px);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.lab .m-save .sv-card b{font-size:clamp(18px,3vw,36px);line-height:1}
+.lab .m-save .sv-card:nth-child(1){background:#b9e4ff;transform:translateY(-30%) scale(.82)}
+.lab .m-save .sv-card:nth-child(2){background:#c9f2b0;transform:translateY(-20%) scale(.88)}
+.lab .m-save .sv-card:nth-child(3){background:#ffc2d9;transform:translateY(-10%) scale(.94)}
+.lab .m-save .sv-card:nth-child(4){background:#ffd84d}
+.lab .item:hover .m-save .sv-card:nth-child(4){transform:translateY(9%) rotate(-3deg)}
+@media(prefers-reduced-motion:reduce){.lab .m-save .sv-card{transition:none}}

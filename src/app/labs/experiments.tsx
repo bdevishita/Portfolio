@@ -76,6 +76,21 @@ function CrankyCrabVisual() {
     );
 }
 
+function SavingsVisual() {
+    return (
+        <div className="media m-save" aria-hidden="true">
+            <div className="sv-stack">
+                {[12, 27, 38, 52].map((week) => (
+                    <div className="sv-card" key={week}>
+                        <span>Week {week}</span>
+                        <b>₹{(week * 100).toLocaleString("en-IN")}</b>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 /**
  * To add an experiment, append an entry here. It appears on /labs automatically
  * and gets its own page at /labs/<slug>.
@@ -220,6 +235,40 @@ export const EXPERIMENTS: Experiment[] = [
             },
         ],
         visual: <CrankyCrabVisual />,
+    },
+    {
+        slug: "savings-challenge",
+        title: "52 Week Saving Challenge",
+        meta: "Gamified savings tracker · 2026",
+        tagline: "Pick a goal, save a little every week, and tick it off with a savings buddy and a partner by your side.",
+        liveUrl: "/labs/savings-challenge/live",
+        liveLabel: "Start saving",
+        facts: [
+            { label: "Year", value: "2026" },
+            { label: "Type", value: "Web app" },
+            { label: "Built with", value: "Claude, HTML, Next.js, Vercel Blob" },
+            { label: "Status", value: "Live" },
+        ],
+        sections: [
+            {
+                heading: "What it is",
+                paragraphs: [
+                    "The 52 week challenge is going round social media: save a little more each week, and after a year it adds up. This version keeps count for you.",
+                ],
+            },
+            {
+                heading: "How it works",
+                bullets: [
+                    "Choose a weekly goal, where week 1 is one step and week 52 is fifty-two steps, or a yearly goal filled like a money bank with 100 deposits.",
+                    "Tick what you have saved. The list shows what is due, what is next and what is left.",
+                    "Stuck on what to save today? Spin the card wheel and it picks one.",
+                    "Add weekly reminders to your calendar.",
+                    "Share a 6 digit code with a partner to see each other's progress and send a nudge.",
+                    "Penny, the savings buddy, guides each step and cheers when you save.",
+                ],
+            },
+        ],
+        visual: <SavingsVisual />,
     },
 ];
 

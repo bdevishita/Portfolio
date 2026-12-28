@@ -10,6 +10,11 @@ const nextConfig = {
     // (src/middleware.ts adds the slash when someone leaves it off.)
     skipTrailingSlashRedirect: true,
 
+    // @vercel/blob brings a newer undici that this Next version cannot bundle
+    experimental: {
+        serverComponentsExternalPackages: ["@vercel/blob", "undici"],
+    },
+
     async redirects() {
         return [
             // /lab was the first URL for the Lab page; keep old links working
@@ -25,6 +30,8 @@ const nextConfig = {
                 { source: "/about", destination: "/about.html" },
                 // Cranky Crab's Happy Day: the full-screen book reader (static, lives in /public/cranky-crab)
                 { source: "/labs/cranky-crab/read", destination: "/cranky-crab/index.html" },
+                // 52 week saving challenge (static, lives in /public/savings; accounts use /api/savings)
+                { source: "/labs/savings-challenge/live", destination: "/savings/index.html" },
             ],
             afterFiles: [
                 // Serve the app from its own deployment, under this path
