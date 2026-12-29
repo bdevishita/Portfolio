@@ -187,6 +187,10 @@ input,select,textarea{font-size:16px}
 @keyframes spLogo{0%,70%{transform:none}80%,100%{transform:translateX(-84px) scale(.34)}}
 @keyframes spWord{0%,78%{clip-path:inset(0 100% 0 0)}90%,100%{clip-path:inset(0 0 0 0)}}
 @keyframes spOut{0%,94%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+#login #forgot{align-self:center;border:0;background:none;padding:8px;font-size:.9rem;text-decoration:underline;color:#6b6878}#rcode{font-size:1.5rem;letter-spacing:.06em;user-select:all;white-space:nowrap}
+#login #skip{align-self:center;border:0;background:none;padding:10px;margin-top:4px;font-size:.95rem;font-weight:700;color:#6b6878}
+/* phones: no chat buddy */
+@media (max-width:600px){#app #buddy,#app #askp{display:none}#app{padding-bottom:96px}.bigface{cursor:default}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -204,7 +208,9 @@ const read=f=>{try{return JSON.parse(f())}catch{return null}};
 // signed in on the website; an offline copy (it carries a seed) works on its own
 const online=/^https?:$/.test(location.protocol)&&!document.getElementById('seed');
 const AUTH='save52-auth';let auth=online?read(()=>localStorage.getItem(AUTH)):null,myCode='',nudge=null;
-const seed=read(()=>document.getElementById('seed').textContent),kept=online?null:read(()=>localStorage.getItem(KEY));
+// guests can try everything; an account is only needed to save it online or share with a partner
+const GUEST='save52-guest';let guest=!!(online&&!auth&&read(()=>localStorage.getItem(GUEST))),asking=false;
+const seed=read(()=>document.getElementById('seed').textContent),kept=online&&auth?null:read(()=>localStorage.getItem(KEY));
 let S=clean((kept&&(!seed||kept.t>=seed.t))?kept:seed||{});
 const app=document.getElementById('app');
 app.innerHTML=`
@@ -221,10 +227,13 @@ app.innerHTML=`
  <h1 id="ahead">Hi there!</h1>
  <p id="asub" class="mute">Make an account to start saving.</p>
  <form id="auth"><label><span class="sr">Your name</span><input id="uname" maxlength="16" autocomplete="username" placeholder="Your name" required></label>
+ <label id="lcode" hidden><span class="sr">Recovery code</span><input id="ucode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Recovery code"></label>
  <label><span class="sr">Password</span><input id="upass" type="password" minlength="6" autocomplete="new-password" placeholder="Password (6 or more)" required></label>
  <button class="go" id="enter">Create account</button></form>
  <p id="amsg" role="status"></p>
+ <button type="button" id="forgot" data-auth="reset" hidden>Forgot password?</button>
  <button type="button" id="swap" data-auth="login">I already have an account</button>
+ <button type="button" id="skip">Skip for now</button>
 </section>
 <section id="setup" data-type="step" hidden>
  <div class="art">
@@ -265,7 +274,7 @@ app.innerHTML=`
 <div id="t-random" hidden><h2>Pick<span id="pickw">your week</span></h2><div id="deck"></div>
  <div class="acts"><button id="nextup"><i>⤒</i>Next in line</button><button id="draw"><i>🎲</i>Randomise</button><button id="back"><i>↩</i>Undo</button></div></div>
 <div id="t-partner" hidden>
- <section class="panel" id="plocal"><h2>Save with your partner</h2><p class="mute">Partner sharing works when you're signed in on the website.</p></section>
+ <section class="panel" id="plocal"><h2>Save with your partner</h2><p class="mute" id="pwhy"></p><button class="go" id="psign">Create account or sign in</button></section>
  <div id="ponline">
   <section class="panel"><h2>Your code</h2><p class="bigcode" id="mycode">······</p>
    <div class="row"><button class="go" id="copycode">Copy code</button><button id="fresh">Get a new code</button></div>
@@ -285,16 +294,13 @@ app.innerHTML=`
  <div class="row"><button id="copy">Copy my code</button><button id="load">Load this code</button></div></div>
  <p id="msg" role="status"></p><button class="link" id="reset">Start over</button></dialog>
 <dialog id="dlg" aria-labelledby="bh"><div class="top"><h2 id="bh">Reminders</h2><button id="bclose" aria-label="Close">✕</button></div>
- <div class="row"><label class="f">Start with<select id="by"><option value="date">A start date</option><option value="day">A day of the week</option></select></label>
- <label class="f" id="ld">Start date<input id="start" type="date"></label>
- <label class="f" id="lw">Saving day<select id="dow"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label>
- <label class="f">Remind me at<input id="time" type="time"></label></div>
  <p id="nudged" hidden></p><p id="due" aria-live="polite"></p>
- <div class="row"><button class="go" id="ics">⏰ Add weekly reminders to my calendar</button></div>
- <p class="mute">The bell shows what is due when you open the tracker. For alerts on your phone, add 52 weekly reminders to your calendar. Open the downloaded file to add them. If you change the day or time, remove the old ones first.</p>
+ <div class="row"><label class="f">Day<select id="dow"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label><label class="f">Time<input id="time" type="time"></label></div>
+ <div class="row"><button class="go" id="ics">Add to calendar</button></div>
  <p id="rmsg" role="status"></p>
 </dialog>
 </div>
+<dialog id="rec" aria-labelledby="rh"><h2 id="rh">Your recovery code</h2><p class="bigcode" id="rcode"></p><p class="mute">Save it. You need it if you forget your password.</p><div class="row"><button class="go" id="rcopy">Copy</button><button id="rdone">I've saved it</button></div><p id="rcmsg" role="status"></p></dialog>
 <div id="buddy">
  <div id="chat" hidden><div class="top"><b>Penny, your savings buddy</b><button class="link" id="shut" aria-label="Close chat">✕</button></div><div id="log" aria-live="polite"></div>
   <div id="asks"><button>What do I do next?</button><button>How much is left?</button><button>How do reminders work?</button></div>
@@ -304,7 +310,7 @@ app.innerHTML=`
  <button aria-describedby="what" id="pal" data-mood="calm" aria-label="Chat with Penny"><svg viewBox="0 0 180 165" aria-hidden="true"><ellipse cx="102" cy="160" rx="44" ry="4.5" fill="#14121a" opacity=".12"/><circle cx="100" cy="80" r="62" fill="#f4c646"/><rect class="foot f1" x="68" y="132" width="32" height="24" rx="12"/><rect class="foot f2" x="108" y="132" width="32" height="24" rx="12"/><g class="pose p-think" fill="#0b1116"><circle cx="107" cy="58" r="14" fill="#fff"/><circle class="dot" cx="107" cy="58" r="8" fill="#14121a"/><circle cx="139" cy="58" r="14" fill="#fff"/><circle class="dot" cx="139" cy="58" r="8" fill="#14121a"/><path d="M104 40c2-9 12-9 17-3M134 39l13-3M111 80l30-6 2-5" fill="none" stroke="#0b1116" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 150c-8-10 2-22 16-30 10-7 24-13 28-3 4 9-3 20-14 26-10 8-22 16-30 7z" fill="#eea736"/><path d="M87 120l9-3M91 128l8-2M90 136l7-1" fill="none" stroke="#0b1116" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="pose p-wow" fill="#0b1116"><circle cx="69" cy="68" r="14" fill="#fff"/><circle class="dot" cx="69" cy="68" r="8" fill="#14121a"/><circle cx="101" cy="68" r="14" fill="#fff"/><circle class="dot" cx="101" cy="68" r="8" fill="#14121a"/><ellipse cx="86" cy="98" rx="11" ry="13"/></g><g class="pose p-blink" fill="#0b1116"><path d="M74 68h11M90 68h11" fill="none" stroke="#0b1116" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M81 86h14v8.1c0 13.5 -14 13.5 -14 0z" fill="#0b1116"/></g><g class="pose p-laugh" fill="#0b1116"><circle cx="86" cy="64" r="14" fill="#fff"/><circle class="dot" cx="86" cy="64" r="8" fill="#14121a"/><circle cx="118" cy="64" r="14" fill="#fff"/><circle class="dot" cx="118" cy="64" r="8" fill="#14121a"/><path d="M79 80h42v16.2c0 27.0 -42 27.0 -42 0z" fill="#0b1116"/></g><g class="pose p-shut" fill="#0b1116"><path d="M86 66h11M102 66h11" fill="none" stroke="#0b1116" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 82h44v15.3c0 25.5 -44 25.5 -44 0z" fill="#0b1116"/></g><g class="pose p-smile" fill="#0b1116"><circle cx="74" cy="65" r="14" fill="#fff"/><circle class="dot" cx="74" cy="65" r="8" fill="#14121a"/><circle cx="106" cy="65" r="14" fill="#fff"/><circle class="dot" cx="106" cy="65" r="8" fill="#14121a"/><path d="M68 84q22 24 46-2" fill="none" stroke="#0b1116" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="66" cy="78" rx="8" ry="5" fill="#ef8b55" opacity=".75"/><ellipse cx="117" cy="76" rx="8" ry="5" fill="#ef8b55" opacity=".75"/></g><g class="pose p-calm" fill="#0b1116"><circle cx="61" cy="62" r="14" fill="#fff"/><circle class="dot" cx="61" cy="62" r="8" fill="#14121a"/><circle cx="93" cy="62" r="14" fill="#fff"/><circle class="dot" cx="93" cy="62" r="8" fill="#14121a"/><path d="M55 87l2-6M56 88c14 4 28 1 42-1" fill="none" stroke="#0b1116" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="pose p-doze" fill="#0b1116"><path d="M80 62q12-8 24-3M100 59q12-6 22-2M82 67h20M106 66h14M86 90q20 3 40-3" fill="none" stroke="#0b1116" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 104c-6-4-5-20 3-22 9-1 9 8 7 14s-4 11-10 8z" fill="#eea736"/></g></svg></button></div>`;
 const $=id=>document.getElementById(id);
 // loading screen before sign in; tap to skip
-if(online&&!auth&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.insertAdjacentHTML('beforeend','<div id="splash" aria-hidden="true"><b class="sp-word">52 weeks</b><span class="sp-buddy"><i class="sp-body"></i><i class="sp-foot a"></i><i class="sp-foot b"></i><span class="sp-face"><span class="sp-eye l"><b></b><i></i><em></em></span><span class="sp-eye r"><b></b><i></i><em></em></span></span></span></div>');const sp=document.getElementById('splash');sp.onclick=()=>sp.remove();sp.addEventListener('animationend',e=>{if(e.target===sp)sp.remove()})}
+if(online&&!auth&&!guest&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.insertAdjacentHTML('beforeend','<div id="splash" aria-hidden="true"><b class="sp-word">52 weeks</b><span class="sp-buddy"><i class="sp-body"></i><i class="sp-foot a"></i><i class="sp-foot b"></i><span class="sp-face"><span class="sp-eye l"><b></b><i></i><em></em></span><span class="sp-eye r"><b></b><i></i><em></em></span></span></span></div>');const sp=document.getElementById('splash');sp.onclick=()=>sp.remove();sp.addEventListener('animationend',e=>{if(e.target===sp)sp.remove()})}
 
 const money=v=>new Intl.NumberFormat(S.cur==='INR'?'en-IN':'en-US',{style:'currency',currency:S.cur,maximumFractionDigits:0}).format(v);
 // money bank: 100 mixed amounts that add up to the goal; same goal always gives the same boxes
@@ -346,8 +352,9 @@ function flip(change){const old=$('deck').querySelector('.hero:not(.ghost)'),g=o
 function swap(w){const i=hand.indexOf(w);if(i>0)[hand[0],hand[i]]=[hand[i],hand[0]];else if(i<0){if(hand.length>1)hand[1+Math.random()*(hand.length-1)|0]=hand[0];hand[0]=w}}
 function front(w){flip(()=>swap(w));mood('think',900);$('added').textContent=''}
 function render(){
- const out=online&&!auth;$('login').hidden=!out;$('setup').hidden=out||S.set;$('main').hidden=out||!S.set;
- $('move').hidden=online;$('hello').hidden=!auth;if(auth&&!$('hello').firstChild){$('hello').textContent=`Hi, ${auth.name} · `;const b=document.createElement('button');b.textContent='Sign out';b.onclick=signOut;$('hello').append(b)}
+ const out=online&&!auth&&(!guest||asking);$('login').hidden=!out;$('setup').hidden=out||S.set;$('main').hidden=out||!S.set;
+ $('move').hidden=online;$('hello').hidden=!online;const who=auth?auth.name:'';
+ if(online&&$('hello').dataset.who!==who){$('hello').dataset.who=who;$('hello').textContent=who?`Hi, ${who} · `:'';const b=document.createElement('button');b.textContent=who?'Sign out':'Save my record';b.onclick=who?signOut:ask;$('hello').append(b)}
  build();const bank=isBank(),N=count(),s=saved(),t=total(),c=N-unpaid().length,st=streak();
  $('title').textContent=bank?'100 box money bank':'52 week saving challenge';
  $('totals').innerHTML=`<b>${money(s)}</b>saved of ${money(t)}`;
@@ -364,8 +371,7 @@ function render(){
  const gone=Math.round((today-first)/864e5),days=gone<0?0:Math.min(52,Math.floor(gone/7)+1),next=due(1+(gone<0?0:Math.floor(gone/7)+1));
  const nice=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'}),behind=days-c;
  $('due').textContent=c===N?'Challenge complete.':gone<0?`Your first saving day is ${nice(first)}.`:!bank&&behind>0?`🔔 You're ${behind} ${behind===1?'week':'weeks'} behind.`:days>=52?'All saving days have passed.':`Next saving day: ${nice(next)}.`;
- $('ld').hidden=S.by!=='date';$('lw').hidden=S.by!=='day';
- for(const k of ['by','start','time'])if(document.activeElement!==$(k))$(k).value=S[k];
+ for(const k of ['time'])if(document.activeElement!==$(k))$(k).value=S[k];
  if(document.activeElement!==$('dow'))$('dow').value=first.getDay();
  const fresh=days>0&&Object.values(P()).some(d=>d>=iso(due(days)));
  todo=c===N||gone<0?0:bank?(fresh?0:1):Math.max(0,behind);$('badge').textContent=todo;$('badge').hidden=!todo;$('bell').setAttribute('aria-label',todo?`Reminders, ${todo} due`:'Reminders');
@@ -378,7 +384,7 @@ let todo=0,tab='table',said='',hushed='',mode_='signup';
 let tipT;
 function guide(){let t;const out=!$('login').hidden;
  if(!$('main').hidden&&S.set){const c=count()-unpaid().length;
-  t=tab==='partner'?(S.partner?'Red means they have not saved this week. Send a nudge!':'Share your 6 digit code, or enter your partner\'s to see their savings.'):c===count()?'You did it! Every bit is saved. 🎉':todo?`You have ${todo} due. Save it, then tick it here.`:tab==='random'?'Tap Randomise, save the amount on the big card, then tick it.':c===0?`Step 2: tick a ${unit().toLowerCase()} once you've saved it. Can't decide? Try the Randomise tab.`:'Nice going! Tap the bell to set your reminders.'}
+  t=tab==='partner'?(online&&!auth?'Sign in to share with your partner.':S.partner?'Red means they have not saved this week. Send a nudge!':'Share your 6 digit code, or enter your partner\'s to see their savings.'):c===count()?'You did it! Every bit is saved. 🎉':todo?`You have ${todo} due. Save it, then tick it here.`:tab==='random'?'Tap Randomise, save the amount on the big card, then tick it.':c===0?`Step 2: tick a ${unit().toLowerCase()} once you've saved it. Can't decide? Try the Randomise tab.`:'Nice going! Tap the bell to set your reminders.'}
  else t=out?(mode_==='signup'?'Hi, I am Penny! Make an account and I will keep your savings safe.':'Welcome back! Sign in to see your savings.'):$('begin').disabled?'Hi, I am Penny! Step Up or Money Bank?':'Looks good. Tap "Let’s go".';
  const fresh=t!==said;said=t;$('tip').textContent=t;if(fresh){clearTimeout(tipT);tipT=setTimeout(()=>{hushed=t;$('bubble').hidden=true},5000)}$('bubble').hidden=hushed===t||!$('chat').hidden||(tab==='random'&&!$('main').hidden)}
 app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('added').textContent='';if(innerWidth<=600)scrollTo(0,0);app.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('t-table').hidden=tab!=='table';$('t-random').hidden=tab!=='random';$('t-partner').hidden=tab!=='partner';$('pmsg').textContent='';partnerPanel();guide();if(tab==='random'&&!$('draw').hidden)draw()});
@@ -403,7 +409,7 @@ function canned(q){q=q.toLowerCase();
 async function send(q){bubbleAdd(q,true);const p=bubbleAdd('…');let text='';mood('think');
  try{const sm=ai&&await ai;if(sm){const r=await sm([{role:'user',content:`You are Penny, a cheerful savings buddy inside a savings tracker. Answer in at most two short sentences. The screen has Table and Randomise tabs, a bell for reminders, and an Export button beside the list. Current state: ${facts()}\nEarlier chat: ${history.slice(-6).join(' | ')}\nUser: ${q}`}],{cache:false});text=r.text}}catch{}
  p.textContent=text||canned(q);mood('calm');history.push('User: '+q,'Penny: '+p.textContent);$('log').scrollTop=1e6}
-const openChat=open=>{$('chat').hidden=!open;if(open&&!$('log').children.length)bubbleAdd('Hi! '+said);guide()};
+const openChat=open=>{if(matchMedia('(max-width:600px)').matches)return;$('chat').hidden=!open;if(open&&!$('log').children.length)bubbleAdd('Hi! '+said);guide()};
 $('pal').onclick=()=>openChat($('chat').hidden);$('shut').onclick=()=>openChat(false);
 $('hush').onclick=()=>{hushed=said;guide()};
 $('asks').onclick=e=>{const b=e.target.closest('button');if(b)send(b.textContent)};
@@ -427,7 +433,7 @@ function missed(p){const today=new Date();today.setHours(0,0,0,0);const first=ne
  if(gone<0||p.c>=p.n)return false;const cycle=new Date(first);cycle.setDate(first.getDate()+7*Math.min(51,Math.floor(gone/7)));return !p.last||p.last<iso(cycle)}
 let nudged='';
 function partnerPanel(){const p=S.partner,short=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
- $('plocal').hidden=online;$('ponline').hidden=!online;$('mycode').textContent=myCode||'······';
+ $('plocal').hidden=!!auth;$('ponline').hidden=!auth;$('psign').hidden=!online;$('pwhy').textContent=online?"Create a free account to get your 6 digit code and see your partner's savings.":"Partner sharing works on the website when you're signed in.";$('mycode').textContent=myCode||'······';
  $('pnone').hidden=!!p;$('premove').hidden=!p;$('nudge').hidden=!p||p.c>=p.n;$('pdot').hidden=!p||!missed(p);
   history_(p);
  $('versus').hidden=!p;if(!p){$('versus').innerHTML='';return}
@@ -503,7 +509,7 @@ $('begin').onclick=()=>{const by=$('sby').value;let start=$('sstart').value||S.s
  if(by==='day'){const d=new Date();d.setDate(d.getDate()+(+$('sdow').value-d.getDay()+7)%7);start=iso(d)}
  S=clean({...S,bank:type==='goal'&&sgoal()!==S.goal?{}:S.bank,mode:type,[type==='goal'?'goal':'n']:sgoal(),cur:$('scur').value,by,start,set:true});hand=[];$('added').textContent='';save();amazed();scrollTo(0,0)};
 $('change').onclick=()=>{mood('think',2500);setup();$('main').hidden=true;$('setup').hidden=false;guide();scrollTo(0,0)};
-for(const k of ['by','start','time'])$(k).addEventListener('input',()=>{if($(k).value==='')return;S=clean({...S,[k]:$(k).value});save()});
+for(const k of ['time'])$(k).addEventListener('input',()=>{if($(k).value==='')return;S=clean({...S,[k]:$(k).value});save()});
 $('dow').addEventListener('input',()=>{const d=new Date();d.setDate(d.getDate()+(+$('dow').value-d.getDay()+7)%7);S.start=iso(d);save()});
 $('ics').onclick=()=>{const at=S.start.replaceAll('-','')+'T'+S.time.replace(':','')+'00',stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
  give('52-week-reminders.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//52 week savings//EN','BEGIN:VEVENT','UID:'+stamp+'-52week@savings','DTSTAMP:'+stamp,'DTSTART:'+at,'DURATION:PT15M','RRULE:FREQ=WEEKLY;COUNT=52','SUMMARY:52 week challenge: save this week','DESCRIPTION:Open your tracker and tick what you saved.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time to save','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar','rmsg')};
@@ -534,19 +540,28 @@ function take(v){myCode=v.code;nudge=v.nudge;S.partner=v.partner?.summary?snap({
  $('nudged').hidden=!nudge;if(nudge)$('nudged').textContent=`🔔 ${nudge.from} reminded you to save.`;
  return v.partner&&!S.partner?`${v.partner.name} hasn't picked a goal yet.`:''}
 function show_(v){const wait=take(v);render();if(nudge){$('badge').textContent=todo+1;$('badge').hidden=false}if(wait&&tab==='partner')$('pmsg').textContent=wait}
-function adopt(v){const local=read(()=>localStorage.getItem(KEY+':'+auth.id)),remote=v.state;
- const best=local&&(!remote||local.t>remote.t)?local:remote;S=clean(best||{});S.name=auth.name;hand=[];show_(v);setup();if(best===local&&local)queue()}
+function adopt(v,mine){const local=read(()=>localStorage.getItem(KEY+':'+auth.id)),remote=v.state;
+ const best=local&&(!remote||local.t>remote.t)?local:remote,move=mine&&!(best&&clean(best).set);S=clean(move?mine:best||{});S.name=auth.name;hand=[];show_(v);setup();
+ // what they did as a guest becomes the new account's record; an existing record is never replaced
+ if(move){save();try{localStorage.removeItem(KEY)}catch{}}else if(best===local&&local)queue()}
 async function refresh(){if(!auth||dirty)return;try{const v=await api('load');if(v.state&&v.state.t>S.t){S=clean(v.state);S.name=auth.name}show_(v)}catch(e){if(e.status===401)signOut()}}
-function signOut(){const t=auth?.token;if(t)api('logout').catch(()=>{});auth=null;try{localStorage.removeItem(AUTH)}catch{}location.reload()}
+function signOut(){const t=auth?.token;if(t)api('logout').catch(()=>{});auth=null;try{localStorage.removeItem(AUTH);localStorage.removeItem(GUEST)}catch{}location.reload()}
 
-function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create account':'Sign in';const n=m==='signup';$('swap').dataset.auth=n?'login':'signup';$('swap').textContent=n?'I already have an account':'Create a new account';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent='';$('ahead').textContent=n?'Hi there!':'Welcome back';$('asub').textContent=n?'Make an account to start saving.':'Sign in to see your savings.';guide()}
+function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));const n=m==='signup',f=m==='reset';$('enter').textContent=n?'Create account':f?'Reset password':'Sign in';$('lcode').hidden=!f;$('ucode').required=f;$('forgot').hidden=m!=='login';$('upass').placeholder=f?'New password (6 or more)':'Password (6 or more)';$('swap').dataset.auth=n?'login':'signup';$('swap').textContent=n?'I already have an account':f?'Back to sign in':'Create a new account';$('upass').autocomplete=m==='login'?'current-password':'new-password';$('amsg').textContent='';$('ahead').textContent=n?'Hi there!':f?'Reset password':'Welcome back';$('asub').textContent=n?'Make an account to start saving.':f?'Use your recovery code.':'Sign in to see your savings.';
+ if(asking&&n){$('ahead').textContent='Save your record';$('asub').textContent='Make an account to keep it and share it with your partner.'}
+ $('skip').textContent=asking?'Not now':'Skip for now';guide()}
+function ask(){asking=true;authMode('signup');render();scrollTo(0,0)}
+$('psign').onclick=ask;
+$('skip').onclick=()=>{if(!asking){guest=true;try{localStorage.setItem(GUEST,'1')}catch{}}asking=false;$('amsg').textContent='';render();scrollTo(0,0)};
 $('auth').addEventListener('input',()=>mood('calm'));
 // no peeking while the password is typed
 $('upass').addEventListener('focus',()=>$('big2').classList.add('hide'));$('upass').addEventListener('blur',()=>$('big2').classList.remove('hide'));
 app.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authMode(b.dataset.auth));authMode('signup');
 $('auth').onsubmit=async e=>{e.preventDefault();$('enter').disabled=true;$('amsg').textContent='One moment…';
- try{const v=await api(mode_,{name:$('uname').value,password:$('upass').value});auth={token:v.token,id:v.id,name:v.name};try{localStorage.setItem(AUTH,JSON.stringify(auth))}catch{}$('upass').value='';$('amsg').textContent='';adopt(v);amazed()}
+ try{const v=await api(mode_,{name:$('uname').value,password:$('upass').value,recovery:$('ucode').value});auth={token:v.token,id:v.id,name:v.name};try{localStorage.setItem(AUTH,JSON.stringify(auth))}catch{}$('upass').value='';$('amsg').textContent='';const mine=guest&&S.set?S:null;guest=asking=false;try{localStorage.removeItem(GUEST)}catch{}adopt(v,mine);amazed();$('ucode').value='';if(v.recovery){authMode('login');$('rcode').textContent=v.recovery;$('rcmsg').textContent='';$('rec').showModal()}}
  catch(x){$('amsg').textContent=x.message}$('enter').disabled=false};
+$('rec').addEventListener('cancel',e=>e.preventDefault());$('rdone').onclick=()=>$('rec').close();
+$('rcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rcode').textContent);$('rcmsg').textContent='Copied.'}catch{$('rcmsg').textContent='Press and hold the code to copy it.'}};
 const partnerCall=async(action,data,ok)=>{try{const wait=take(await api(action,data));render();$('pmsg').textContent=wait||ok||''}catch(e){$('pmsg').textContent=e.message}};
 $('padd').onclick=()=>partnerCall('link',{code:$('theirs').value.trim()},'Partner added.').then(()=>{$('theirs').value=''});
 $('premove').onclick=()=>partnerCall('unlink',{},'Partner removed.');

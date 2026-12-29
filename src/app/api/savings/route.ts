@@ -10,6 +10,8 @@ type User = {
     name: string;
     salt: string;
     hash: string;
+    /** hash of the one-time code that resets a forgotten password */
+    rhash?: string;
     tokens: string[];
     code: string;
     state: unknown;
@@ -43,6 +45,16 @@ async function newCode(id: string) {
         if (await write(`codes/${code}.json`, { id }, false)) return code;
     }
     throw new Error("no free code");
+}
+
+// no look-alike letters, so it can be copied by hand
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const plain = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+function newRecovery(user: User) {
+    const raw = Array.from({ length: 12 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+    user.rhash = sha(raw);
+    return raw.match(/.{4}/g)!.join("-");
 }
 
 function session(id: string, user: User) {
@@ -101,8 +113,9 @@ export async function POST(req: NextRequest) {
                     lockUntil: 0,
                 };
                 const token = session(id, user);
+                const recovery = newRecovery(user);
                 if (!(await write(userKey(id), user, false))) return fail("That name is taken.", 409);
-                return reply({ token, id, ...(await view(id, user)) });
+                return reply({ token, id, recovery, ...(await view(id, user)) });
             }
 
             if (await limited(req, "login", 30)) return fail("Too many tries. Try again in an hour.", 429);
@@ -120,8 +133,30 @@ export async function POST(req: NextRequest) {
             }
             found.fails = 0;
             const token = session(id, found);
+            // accounts made before recovery codes get one at their next sign in
+            const recovery = found.rhash ? undefined : newRecovery(found);
             await write(userKey(id), found);
-            return reply({ token, id, ...(await view(id, found)) });
+            return reply({ token, id, recovery, ...(await view(id, found)) });
+        }
+
+        if (action === "reset") {
+            const name = String(body.name || "").trim().slice(0, 16);
+            const password = String(body.password || "");
+            if (password.length < 6 || password.length > 100) return fail("Use a password with at least 6 characters.");
+            if (await limited(req, "reset", 10)) return fail("Too many tries. Try again in an hour.", 429);
+            const id = sha(name.toLowerCase());
+            const found = await read<User>(userKey(id));
+            if (!found || !found.rhash || found.rhash !== sha(plain(String(body.recovery || ""))))
+                return fail("Name or recovery code is wrong.", 401);
+            found.salt = randomBytes(16).toString("hex");
+            found.hash = scryptSync(password, found.salt, 32).toString("hex");
+            found.fails = 0;
+            found.lockUntil = 0;
+            found.tokens = []; // signs out every device
+            const token = session(id, found);
+            const recovery = newRecovery(found); // each code works once
+            await write(userKey(id), found);
+            return reply({ token, id, recovery, ...(await view(id, found)) });
         }
 
         // everything below needs a signed-in user
