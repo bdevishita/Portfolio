@@ -91,8 +91,34 @@ input,select,textarea{font-size:16px}
 #bubble{max-width:200px;font-size:12px}
 .link{min-height:36px}
 }
+
+/* goal screen: the buddy is the background */
+#setup{--sky:#ffabe2;--body:#d9400c;gap:0;max-width:440px;background:var(--body);color:#fff;border-radius:32px;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
+#setup[data-type="goal"]{--sky:#ffdd3c;--body:#007a50}
+.art{position:relative;background:var(--sky);transition:background .3s}.brand{position:absolute;top:14px;left:18px;right:14px;display:flex;justify-content:space-between;align-items:center;color:#14121a;font-size:14px;z-index:1}
+.brand button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--body);color:#fff;font-weight:900;font-size:18px}
+#big{display:block;width:100%;height:250px;cursor:pointer}#big .body{fill:var(--body);transition:fill .3s}
+#big .only-step,#big .only-goal{display:none}#setup[data-type="step"] .only-step,#setup[data-type="goal"] .only-goal{display:inline}
+#big .coin{animation:drop 2.4s ease-in infinite}@keyframes drop{0%,55%{transform:none;opacity:1}85%,100%{transform:translateY(30px);opacity:0}}
+#big .pupil{transition:transform .08s}#big .m{opacity:0}#big[data-mood=calm] .m-calm,#big[data-mood=think] .m-think,#big[data-mood=wow] .m-happy,#big[data-mood=laugh] .m-happy{opacity:1}
+@media(hover:hover){#big:hover[data-mood] .m{opacity:0}#big:hover[data-mood] .m-happy{opacity:1}}
+.sheet{display:flex;flex-direction:column;gap:10px;padding:0 16px 20px}
+#setup h1{font-family:"Rubik","Lexend",system-ui,sans-serif;font-size:2.35rem;line-height:.98;text-transform:uppercase;letter-spacing:-.01em}
+#setup .types{background:none;padding:0;gap:8px}#setup .types button,#setup .chips button{background:#ffffff29;color:#fff;border:0}
+#setup .types button{display:flex;flex-direction:column;align-items:center;padding:8px 4px;font-size:1rem;line-height:1.2}#setup .types small{font-size:11px;font-weight:400}
+#setup .types button[aria-pressed="true"],#setup .chips button[aria-pressed="true"]{background:#ffdd3c;color:#14121a}
+#shint{font-size:14px;font-weight:800}
+#setup .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#setup .chips button{padding:12px 2px;font-size:1rem}
+#setup .own select{width:72px;flex:none}
+.own{display:flex;gap:6px}.own label{flex:1;min-width:0}#setup .own input,#setup .own select{border:0;height:46px;font-size:16px}#setup .own input{width:100%;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#when summary{cursor:pointer;font-size:13px;text-decoration:underline;padding:4px}#setup #when .row{display:flex;flex-wrap:wrap;margin-top:6px}#setup #when label.f{color:#fff;text-align:left}#setup #when input,#setup #when select{width:100%;height:44px}
+#preview{font-size:13px;min-height:19px}
+#setup button.go{background:#fff;border-color:#fff;color:#14121a;font-size:1.1rem;padding:15px}#setup button.go:disabled{opacity:.6}
+#app:has(#setup:not([hidden])) #pal,#app:has(#setup:not([hidden])) #bubble,#app:has(#setup:not([hidden])) #what{display:none}
+@media (max-width:600px){#app:has(#setup:not([hidden])){padding:0}#setup{border-radius:0;max-width:none;min-height:100dvh}}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
 <script id="js">
 (()=>{
@@ -120,18 +146,34 @@ app.innerHTML=`
  <button class="go" id="enter">Create my account</button></form>
  <p id="amsg" role="status"></p>
 </section>
-<section id="setup" hidden>
- <header><h1>Pick your goal</h1><p class="mute" id="shint"></p></header>
- <div class="types" role="group" aria-label="Goal type"><button data-type="step">Weekly goal</button><button data-type="goal">Yearly goal</button></div>
- <div class="chips" id="chips"><button class="c4" data-goal="50000">50,000</button><button class="c3" data-goal="100000">1,00,000</button><button class="c2" data-goal="150000">1,50,000</button><button class="c1" data-goal="200000">2,00,000</button></div>
- <div class="or"><span>or</span></div>
- <div class="row"><label class="f"><span id="slabel"></span><input id="sgoal" type="number" min="1" inputmode="numeric"></label>
- <label class="f">Currency<select id="scur"><option value="INR">₹ Rupee</option><option value="USD">$ Dollar</option><option value="EUR">€ Euro</option><option value="GBP">£ Pound</option></select></label></div>
- <div class="row"><label class="f">Start with<select id="sby"><option value="date">A start date</option><option value="day">A day of the week</option></select></label>
- <label class="f" id="sld">Start date<input id="sstart" type="date"></label>
- <label class="f" id="slw">Saving day<select id="sdow"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label></div>
- <p id="preview" role="status"></p>
- <button class="go" id="begin" disabled>Start my challenge</button>
+<section id="setup" data-type="step" hidden>
+ <div class="art">
+  <div class="brand"><b>52 week challenge</b><button type="button" id="askp" aria-label="Chat with Penny">?</button></div>
+  <svg id="big" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="7" stroke-linecap="round"/>
+   <path class="body" d="M-4 252V196C14 92 98 40 195 40s181 52 199 156v56z"/>
+   <g class="only-step"><rect x="160" y="54" width="18" height="16" rx="4" fill="#fff"/><rect x="186" y="44" width="18" height="26" rx="4" fill="#ffdd3c"/><rect x="212" y="32" width="18" height="38" rx="4" fill="#fff"/></g>
+   <g class="only-goal"><rect x="156" y="54" width="78" height="13" rx="6.5" fill="#14121a"/><g class="coin"><circle cx="195" cy="31" r="22" fill="#ffdd3c" stroke="#14121a" stroke-width="4"/><text x="195" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#14121a">₹</text></g></g>
+   <circle cx="148" cy="132" r="32" fill="#fff"/><circle cx="242" cy="132" r="32" fill="#fff"/>
+   <circle class="pupil" cx="148" cy="134" r="18" fill="#14121a"/><circle class="pupil" cx="242" cy="134" r="18" fill="#14121a"/>
+   <path class="m m-calm" d="M168 185q27 28 54 0" fill="none" stroke="#14121a" stroke-width="10" stroke-linecap="round"/>
+   <rect class="m m-think" x="174" y="186" width="42" height="17" rx="8.5" fill="#14121a"/>
+   <g class="m m-happy"><path d="M152 176h86c0 58-86 58-86 0z" fill="#14121a"/><rect x="176" y="176" width="17" height="17" rx="5" fill="#fff"/><rect x="197" y="176" width="17" height="17" rx="5" fill="#fff"/></g>
+  </svg>
+ </div>
+ <div class="sheet">
+  <h1>How will<br>you save?</h1>
+  <div class="types" role="group" aria-label="Saving style"><button type="button" data-type="step">Step Up<small>weekly</small></button><button type="button" data-type="goal">Money Bank<small>yearly</small></button></div>
+  <p id="shint"></p>
+  <div class="chips" id="chips"><button data-goal="10">10</button><button data-goal="50">50</button><button data-goal="100">100</button><button data-goal="200">200</button></div>
+  <div class="own"><select id="scur" aria-label="Currency"><option value="INR">₹</option><option value="USD">$</option><option value="EUR">€</option><option value="GBP">£</option></select><label><span id="slabel" class="sr"></span><input id="sgoal" type="number" min="1" inputmode="numeric"></label></div>
+  <details id="when"><summary>Change start date</summary>
+   <div class="row"><label class="f">Start with<select id="sby"><option value="date">A start date</option><option value="day">A day of the week</option></select></label>
+   <label class="f" id="sld">Start date<input id="sstart" type="date"></label>
+   <label class="f" id="slw">Saving day<select id="sdow"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label></div></details>
+  <p id="preview" role="status"></p>
+  <button class="go" id="begin" disabled>Let's go</button>
+ </div>
 </section>
 <div id="main" hidden>
 <header class="top"><div><p class="mute" id="hello" hidden></p><h1 id="title"></h1><p class="mute" id="totals"></p><button class="link" id="change">Change goal</button></div><button id="bell" aria-label="Reminders">🔔<b id="badge" hidden></b></button></header>
@@ -247,14 +289,14 @@ function render(){
  guide();
 }
 let moodT;
-function mood(m,ms,then){clearTimeout(moodT);$('pal').dataset.mood=m;if(ms)moodT=setTimeout(()=>then?mood(then,1600):mood('calm'),ms)}
+function mood(m,ms,then){clearTimeout(moodT);$('pal').dataset.mood=m;$('big').dataset.mood=m;if(ms)moodT=setTimeout(()=>then?mood(then,1600):mood('calm'),ms)}
 const amazed=()=>mood('wow',800,'laugh');
 let todo=0,tab='table',said='',hushed='',mode_='signup';
 let tipT;
 function guide(){let t;const out=!$('login').hidden;
  if(!$('main').hidden&&S.set){const c=count()-unpaid().length;
   t=tab==='partner'?(S.partner?'Red means they have not saved this week. Send a nudge!':'Share your 6 digit code, or enter your partner\'s to see their savings.'):c===count()?'You did it! Every bit is saved. 🎉':todo?`You have ${todo} due. Save it, then tick it here.`:tab==='random'?'Tap Randomise, save the amount on the big card, then tick it.':c===0?`Step 2: tick a ${unit().toLowerCase()} once you've saved it. Can't decide? Try the Randomise tab.`:'Nice going! Tap the bell to set your reminders.'}
- else t=out?(mode_==='signup'?'Hi, I am Penny! Make an account and I will keep your savings safe.':'Welcome back! Sign in to see your savings.'):$('begin').disabled?'Hi, I am Penny! Step 1: choose a weekly or yearly goal.':'Looks good. Tap "Start my challenge".';
+ else t=out?(mode_==='signup'?'Hi, I am Penny! Make an account and I will keep your savings safe.':'Welcome back! Sign in to see your savings.'):$('begin').disabled?'Hi, I am Penny! Step Up or Money Bank?':'Looks good. Tap "Let’s go".';
  const fresh=t!==said;said=t;$('tip').textContent=t;if(fresh){clearTimeout(tipT);tipT=setTimeout(()=>{hushed=t;$('bubble').hidden=true},5000)}$('bubble').hidden=hushed===t||!$('chat').hidden||(tab==='random'&&!$('main').hidden)}
 app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('added').textContent='';if(innerWidth<=600)scrollTo(0,0);app.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('t-table').hidden=tab!=='table';$('t-random').hidden=tab!=='random';$('t-partner').hidden=tab!=='partner';$('pmsg').textContent='';partnerPanel();guide();if(tab==='random'&&!$('draw').hidden)draw()});
 $('bell').onclick=()=>{mood('think',2000);$('dlg').showModal()};$('bclose').onclick=()=>$('dlg').close();
@@ -346,27 +388,30 @@ addEventListener('pointerup',e=>{if(dragY===null)return;const dy=e.clientY-dragY
 addEventListener('scroll',()=>{if(innerWidth<=600&&!$('bubble').hidden&&scrollY>20){hushed=said;$('bubble').hidden=true}},{passive:true});
 // eyes follow the pointer
 function look(e){const r=$('pal').getBoundingClientRect(),dx=e.clientX-(r.left+r.width*.55),dy=e.clientY-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160)*5;
- $('pal').querySelectorAll('ellipse[rx="3.2"]').forEach(el=>el.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`)}
+ $('pal').querySelectorAll('ellipse[rx="3.2"]').forEach(el=>el.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
+ const g=$('big').getBoundingClientRect(),x=e.clientX-(g.left+g.width/2),y=e.clientY-(g.top+g.height/2),h=Math.hypot(x,y)||1,n=Math.min(1,h/160)*11;
+ $('big').querySelectorAll('.pupil').forEach(el=>el.style.transform=`translate(${x/h*n}px,${y/h*n}px)`)}
 addEventListener('pointermove',look,{passive:true});addEventListener('pointerdown',look,{passive:true});
 const sgoal=()=>Math.round(+$('sgoal').value)||0;
 let type='step';
 const PICK={goal:[50000,100000,150000,200000],step:[10,50,100,200]};
 function setType(t){type=t;const year=t==='goal';
  app.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));
- $('shint').textContent=year?'We split it into 100 boxes. Fill any box, any time.':'Pick your week 1 amount. Week 2 is double, week 3 is triple, and so on.';
- $('slabel').textContent=year?'Type your own goal':'Type your own amount';$('sgoal').placeholder=year?'Yearly goal':'Week 1 amount';
+ $('setup').dataset.type=t;$('shint').textContent=year?'100 boxes. Fill any, any day.':'52 weeks. A little more each time.';
+ $('slabel').textContent=year?'Your yearly goal':'Your week 1 amount';$('sgoal').placeholder=year?'or type your goal':'or type week 1 amount';
  [...$('chips').children].forEach((b,i)=>{b.dataset.goal=PICK[t][i];b.textContent=PICK[t][i].toLocaleString($('scur').value==='INR'?'en-IN':'en-US')})}
 function preview(){const g=sgoal(),by=$('sby').value;$('sld').hidden=by!=='date';$('slw').hidden=by!=='day';$('begin').disabled=g<1;
  $('chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===g));
  const f=v=>new Intl.NumberFormat($('scur').value==='INR'?'en-IN':'en-US',{style:'currency',currency:$('scur').value,maximumFractionDigits:0}).format(v);
  if(type==='goal'){$('begin').disabled=g<100||g>1e10;
   const kinds=g>=100&&g<=1e10?[...new Set(split(g))].sort((a,b)=>a-b):[];
-  $('preview').textContent=!g?'':g<100?`Enter at least ${f(100)}.`:g>1e10?'That goal is too large.':`100 boxes from ${f(kinds[0])} to ${f(kinds.at(-1))}, adding up to ${f(g)}.`+(Object.keys(S.bank).length&&g!==S.goal?' Changing your goal clears your ticked boxes.':'')}
- else $('preview').textContent=g<1?'':`Week 1 is ${f(g)}, week 52 is ${f(g*52)}. You'll save ${f(g*SUM)}.`}
+  $('preview').textContent=!g?'':g<100?`Enter at least ${f(100)}.`:g>1e10?'That goal is too large.':`Boxes of ${f(kinds[0])} to ${f(kinds.at(-1))}. Total ${f(g)}.`+(Object.keys(S.bank).length&&g!==S.goal?' Changing your goal clears your ticked boxes.':'')}
+ else $('preview').textContent=g<1?'':`${f(g)}, then ${f(g*2)}, then ${f(g*3)}… You'll save ${f(g*SUM)}.`}
 function setup(){setTimeout(guide);setType(S.mode);$('sgoal').value=S.set?(S.mode==='goal'?S.goal:S.n):'';$('scur').value=S.cur;$('sby').value=S.by;$('sstart').value=S.start;$('sdow').value=due(1).getDay();preview()}
-app.querySelector('.types').onclick=e=>{const b=e.target.closest('[data-type]');if(b&&b.dataset.type!==type){setType(b.dataset.type);$('sgoal').value='';preview()}};
+app.querySelector('#setup .types').onclick=e=>{const b=e.target.closest('[data-type]');if(b&&b.dataset.type!==type){setType(b.dataset.type);$('sgoal').value='';preview()}};
 $('scur').addEventListener('change',()=>{setType(type);preview()});
-$('chips').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){$('sgoal').value=b.dataset.goal;preview()}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){$('sgoal').value=b.dataset.goal;preview();setTimeout(()=>mood('laugh',2500))}};
+$('big').onclick=$('askp').onclick=()=>openChat($('chat').hidden);
 for(const k of ['sgoal','scur','sby','sstart','sdow'])$(k).addEventListener('input',preview);
 $('setup').addEventListener('input',()=>{mood('think',2500);guide()});$('setup').addEventListener('click',e=>{if(!e.target.closest('#begin')&&e.target.closest('button,input,select'))mood('think',2500);guide()});
 $('begin').onclick=()=>{const by=$('sby').value;let start=$('sstart').value||S.start;
