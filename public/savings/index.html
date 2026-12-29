@@ -93,10 +93,10 @@ input,select,textarea{font-size:16px}
 }
 
 /* goal screen: the buddy is the background */
-#setup{--sky:#ffabe2;--body:#d9400c;gap:0;max-width:440px;background:var(--body);color:#fff;border-radius:32px;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
-#setup[data-type="goal"]{--sky:#ffdd3c;--body:#007a50}
-.art{position:relative;background:var(--sky);transition:background .3s}.brand{position:absolute;top:14px;left:18px;right:14px;display:flex;justify-content:space-between;align-items:center;color:#14121a;font-size:14px;z-index:1}
-.brand button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--body);color:#fff;font-weight:900;font-size:18px}
+#setup{--sky:#6c4cf1;--body:#ffcf33;gap:0;max-width:440px;background:var(--body);color:#14121a;border-radius:32px;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
+#setup[data-type="goal"]{--sky:#2f6bff}
+.art{position:relative;background:var(--sky);transition:background .3s}.brand{position:absolute;top:14px;left:18px;right:14px;display:flex;justify-content:flex-end;z-index:1}
+.brand button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--body);color:#14121a;font-weight:900;font-size:18px}
 #big{display:block;width:100%;height:250px;cursor:pointer}#big .body{fill:var(--body);transition:fill .3s}
 #big .only-step,#big .only-goal{display:none}#setup[data-type="step"] .only-step,#setup[data-type="goal"] .only-goal{display:inline}
 #big .coin{animation:drop 2.4s ease-in infinite}@keyframes drop{0%,55%{transform:none;opacity:1}85%,100%{transform:translateY(30px);opacity:0}}
@@ -104,17 +104,17 @@ input,select,textarea{font-size:16px}
 @media(hover:hover){#big:hover[data-mood] .m{opacity:0}#big:hover[data-mood] .m-happy{opacity:1}}
 .sheet{display:flex;flex-direction:column;gap:10px;padding:0 16px 20px}
 #setup h1{font-family:"Rubik","Lexend",system-ui,sans-serif;font-size:2.35rem;line-height:.98;text-transform:uppercase;letter-spacing:-.01em}
-#setup .types{background:none;padding:0;gap:8px}#setup .types button,#setup .chips button{background:#ffffff29;color:#fff;border:0}
+#setup .types{background:none;padding:0;gap:8px}#setup .types button,#setup .chips button{background:#14121a14;color:#14121a;border:0}
 #setup .types button{display:flex;flex-direction:column;align-items:center;padding:8px 4px;font-size:1rem;line-height:1.2}#setup .types small{font-size:11px;font-weight:400}
-#setup .types button[aria-pressed="true"],#setup .chips button[aria-pressed="true"]{background:#ffdd3c;color:#14121a}
+#setup .types button[aria-pressed="true"],#setup .chips button[aria-pressed="true"]{background:#14121a;color:#fff}
 #shint{font-size:14px;font-weight:800}
 #setup .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#setup .chips button{padding:12px 2px;font-size:1rem}
 #setup .own select{width:72px;flex:none}
 .own{display:flex;gap:6px}.own label{flex:1;min-width:0}#setup .own input,#setup .own select{border:0;height:46px;font-size:16px}#setup .own input{width:100%;text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#when summary{cursor:pointer;font-size:13px;text-decoration:underline;padding:4px}#setup #when .row{display:flex;flex-wrap:wrap;margin-top:6px}#setup #when label.f{color:#fff;text-align:left}#setup #when input,#setup #when select{width:100%;height:44px}
+#when summary{cursor:pointer;font-size:13px;text-decoration:underline;padding:4px}#setup #when .row{display:flex;flex-wrap:wrap;margin-top:6px}#setup #when label.f{color:#14121a;text-align:left}#setup #when input,#setup #when select{width:100%;height:44px}
 #preview{font-size:13px;min-height:19px}
-#setup button.go{background:#fff;border-color:#fff;color:#14121a;font-size:1.1rem;padding:15px}#setup button.go:disabled{opacity:.6}
+#setup button.go{background:#14121a;border-color:#14121a;color:#fff;font-size:1.1rem;padding:15px}#setup button.go:disabled{opacity:.4}
 #app:has(#setup:not([hidden])) #pal,#app:has(#setup:not([hidden])) #bubble,#app:has(#setup:not([hidden])) #what{display:none}
 @media (max-width:600px){#app:has(#setup:not([hidden])){padding:0}#setup{border-radius:0;max-width:none;min-height:100dvh}}
 </style>
@@ -148,11 +148,11 @@ app.innerHTML=`
 </section>
 <section id="setup" data-type="step" hidden>
  <div class="art">
-  <div class="brand"><b>52 week challenge</b><button type="button" id="askp" aria-label="Chat with Penny">?</button></div>
+  <div class="brand"><button type="button" id="askp" aria-label="Chat with Penny">?</button></div>
   <svg id="big" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-   <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="7" stroke-linecap="round"/>
+   <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
    <path class="body" d="M-4 252V196C14 92 98 40 195 40s181 52 199 156v56z"/>
-   <g class="only-step"><rect x="160" y="54" width="18" height="16" rx="4" fill="#fff"/><rect x="186" y="44" width="18" height="26" rx="4" fill="#ffdd3c"/><rect x="212" y="32" width="18" height="38" rx="4" fill="#fff"/></g>
+   <g class="only-step"><rect x="160" y="54" width="18" height="16" rx="4" fill="#fff"/><rect x="186" y="44" width="18" height="26" rx="4" fill="#14121a"/><rect x="212" y="32" width="18" height="38" rx="4" fill="#fff"/></g>
    <g class="only-goal"><rect x="156" y="54" width="78" height="13" rx="6.5" fill="#14121a"/><g class="coin"><circle cx="195" cy="31" r="22" fill="#ffdd3c" stroke="#14121a" stroke-width="4"/><text x="195" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#14121a">₹</text></g></g>
    <circle cx="148" cy="132" r="32" fill="#fff"/><circle cx="242" cy="132" r="32" fill="#fff"/>
    <circle class="pupil" cx="148" cy="134" r="18" fill="#14121a"/><circle class="pupil" cx="242" cy="134" r="18" fill="#14121a"/>
