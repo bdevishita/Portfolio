@@ -206,7 +206,7 @@ function flip(change){const old=$('deck').querySelector('.hero:not(.ghost)'),g=o
 function swap(w){const i=hand.indexOf(w);if(i>0)[hand[0],hand[i]]=[hand[i],hand[0]];else if(i<0){if(hand.length>1)hand[1+Math.random()*(hand.length-1)|0]=hand[0];hand[0]=w}}
 function front(w){flip(()=>swap(w));mood('think',900);$('added').textContent=''}
 function render(){
- const out=online&&!auth;$('login').hidden=!out;$('setup').hidden=out||S.set;$('main').hidden=out||!S.set;$('buddy').hidden=out;
+ const out=online&&!auth;$('login').hidden=!out;$('setup').hidden=out||S.set;$('main').hidden=out||!S.set;
  $('move').hidden=online;$('hello').hidden=!auth;if(auth&&!$('hello').firstChild){$('hello').textContent=`Hi, ${auth.name} · `;const b=document.createElement('button');b.textContent='Sign out';b.onclick=signOut;$('hello').append(b)}
  build();const bank=isBank(),N=count(),s=saved(),t=total(),c=N-unpaid().length,st=streak();
  $('title').textContent=bank?'100 box money bank':'52 week saving challenge';
@@ -234,12 +234,12 @@ function render(){
 let moodT;
 function mood(m,ms,then){clearTimeout(moodT);$('pal').dataset.mood=m;if(ms)moodT=setTimeout(()=>then?mood(then,1600):mood('calm'),ms)}
 const amazed=()=>mood('wow',800,'laugh');
-let todo=0,tab='table',said='',hushed='';
+let todo=0,tab='table',said='',hushed='',mode_='signup';
 let tipT;
-function guide(){let t;
+function guide(){let t;const out=!$('login').hidden;
  if(!$('main').hidden&&S.set){const c=count()-unpaid().length;
   t=tab==='partner'?(S.partner?'Red means they have not saved this week. Send a nudge!':'Share your 6 digit code, or enter your partner\'s to see their savings.'):c===count()?'You did it! Every bit is saved. 🎉':todo?`You have ${todo} due. Save it, then tick it here.`:tab==='random'?'Tap Randomise, save the amount on the big card, then tick it.':c===0?`Step 2: tick a ${unit().toLowerCase()} once you've saved it. Can't decide? Try the Randomise tab.`:'Nice going! Tap the bell to set your reminders.'}
- else t=$('begin').disabled?'Hi, I am Penny! Step 1: choose a weekly or yearly goal.':'Looks good. Tap "Start my challenge".';
+ else t=out?(mode_==='signup'?'Hi, I am Penny! Make an account and I will keep your savings safe.':'Welcome back! Sign in to see your savings.'):$('begin').disabled?'Hi, I am Penny! Step 1: choose a weekly or yearly goal.':'Looks good. Tap "Start my challenge".';
  const fresh=t!==said;said=t;$('tip').textContent=t;if(fresh){clearTimeout(tipT);tipT=setTimeout(()=>{hushed=t;$('bubble').hidden=true},5000)}$('bubble').hidden=hushed===t||!$('chat').hidden||(tab==='random'&&!$('main').hidden)}
 app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;app.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('t-table').hidden=tab!=='table';$('t-random').hidden=tab!=='random';$('t-partner').hidden=tab!=='partner';$('pmsg').textContent='';partnerPanel();guide();if(tab==='random'&&!$('draw').hidden)draw()});
 $('bell').onclick=()=>{mood('think',2000);$('dlg').showModal()};$('bclose').onclick=()=>$('dlg').close();
@@ -247,13 +247,15 @@ $('move').onclick=()=>{$('moving').hidden=!$('moving').hidden;$('move').setAttri
 // chat: Claude answers where the page can reach it, built-in answers everywhere else
 const ai=window.claude?.use?window.claude.use('sample'):null,history=[];
 const bubbleAdd=(text,me)=>{const p=document.createElement('p');p.textContent=text;if(me)p.className='me';$('log').append(p);$('log').scrollTop=1e6;return p};
-function facts(){if(!S.set)return 'The user has not picked a goal yet. They choose a yearly goal (100 box money bank) or a weekly goal (52 weeks, week n costs n times the week 1 amount).';
+function facts(){if(!$('login').hidden)return 'The user is on the sign-in screen. New users create an account with a name and a password of 6 or more characters.';
+ if(!S.set)return 'The user has not picked a goal yet. They choose a yearly goal (100 box money bank) or a weekly goal (52 weeks, week n costs n times the week 1 amount).';
  return `Mode: ${isBank()?'100 box money bank':'52 week challenge'}. Total ${money(total())}, saved ${money(saved())}, left ${money(total()-saved())}. ${count()-unpaid().length} of ${count()} ticked. Due now: ${todo}. ${$('due').textContent}`}
 function canned(q){q=q.toLowerCase();
  if(/remind|notif|bell|alert/.test(q))return 'Tap the bell at the top. Pick your day and time, then add the reminders to your calendar.';
  if(/left|saved|much|progress|remain/.test(q))return S.set?`You've saved ${money(saved())} and have ${money(total()-saved())} left.`:'Pick a goal first and I will keep count for you.';
  if(/sheet|download|offline|phone|device/.test(q))return online?'Scroll to "Take it with you" for a sheet or an offline copy.':'Scroll to "Take it with you" for a sheet, an offline copy, or a code to move to another device.';
  if(/goal|change/.test(q))return 'Tap "Change goal" under the title.';
+ if(!$('login').hidden&&/sign|account|password|log/.test(q))return 'Pick "New here" to make an account, or "Sign in" if you have one. Use a password of 6 or more characters.';
  if(/next|start|how|do/.test(q))return said;
  return 'I can help with your goal, progress, reminders and downloads.'}
 async function send(q){bubbleAdd(q,true);const p=bubbleAdd('…');let text='';mood('think');
@@ -306,7 +308,7 @@ function tick(w,on){clearTimeout(timer);$('draw').disabled=false;
  if(on){P()[w]=iso(new Date());lastW=w}else delete P()[w];save();on?amazed():mood('think',1500);
  $('added').innerHTML=on?`${money(amt(w))} added from ${unit().toLowerCase()} ${w}. <button id="undo">Undo</button>`:`${unit()} ${w} unticked.`;
  if(on)$('undo').onclick=()=>tick(w,false)}
-app.addEventListener('focusin',e=>{if(e.target.matches('#setup input,#setup select')){hushed=said;$('bubble').hidden=true}});
+app.addEventListener('focusin',e=>{if(e.target.matches('#setup input,#setup select,#auth input')){hushed=said;$('bubble').hidden=true}});
 app.addEventListener('change',e=>{const w=+e.target.dataset.w;if(w)tick(w,e.target.checked)});
 function draw(){const left=unpaid();if(!left.length)return;clearTimeout(timer);$('added').textContent='';
  const others=left.filter(w=>w!==hand[0]),from=others.length?others:left,pick=from[Math.random()*from.length|0];
@@ -389,8 +391,9 @@ function adopt(v){const local=read(()=>localStorage.getItem(KEY+':'+auth.id)),re
  const best=local&&(!remote||local.t>remote.t)?local:remote;S=clean(best||{});S.name=auth.name;hand=[];show_(v);setup();if(best===local&&local)queue()}
 async function refresh(){if(!auth||dirty)return;try{const v=await api('load');if(v.state&&v.state.t>S.t){S=clean(v.state);S.name=auth.name}show_(v)}catch(e){if(e.status===401)signOut()}}
 function signOut(){const t=auth?.token;if(t)api('logout').catch(()=>{});auth=null;try{localStorage.removeItem(AUTH)}catch{}location.reload()}
-let mode_='signup';
-function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create my account':'Sign in';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent=''}
+
+function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create my account':'Sign in';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent='';guide()}
+$('auth').addEventListener('input',()=>mood('think',2000));
 app.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authMode(b.dataset.auth));authMode('signup');
 $('auth').onsubmit=async e=>{e.preventDefault();$('enter').disabled=true;$('amsg').textContent='One moment…';
  try{const v=await api(mode_,{name:$('uname').value,password:$('upass').value});auth={token:v.token,id:v.id,name:v.name};try{localStorage.setItem(AUTH,JSON.stringify(auth))}catch{}$('upass').value='';$('amsg').textContent='';adopt(v);amazed()}
