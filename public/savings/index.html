@@ -146,17 +146,18 @@ input,select,textarea{font-size:16px}
 #app #pal{width:56px}
 }
 
-/* sign up and sign in, same look as the goal screen */
-#login{gap:0;max-width:440px;width:100%;margin:0 auto;background:#ffcf33;color:#14121a;border-radius:32px;overflow:hidden;text-align:center}
-#login .art{--sky:#ffd1e3;--body:#ffcf33}
-#login .sheet{gap:0;padding:4px 24px 24px}
-#login h1{font-family:"Rubik","Lexend",system-ui,sans-serif;font-size:2.1rem;line-height:1.05;text-transform:uppercase;margin-bottom:22px}
-#login .types{background:#14121a0f;padding:5px;gap:4px;border-radius:20px;margin-bottom:18px}#login .types button{background:none;border:0;border-radius:15px;min-height:46px;color:#14121a}#login .types button[aria-pressed="true"]{background:#14121a;color:#fff}
-#login #auth{gap:12px}#login #auth input{width:100%;height:52px;border:0;border-radius:14px;background:#fff;font-size:16px;text-align:center}
-#login #auth button.go{height:58px;padding:0;border-radius:18px;margin-top:8px;font-size:1.1rem}
-#amsg{font-size:14px;font-weight:800;min-height:21px;margin-top:12px}
+/* sign up and sign in: plain white, one small friend */
+#login{display:flex;flex-direction:column;gap:0;max-width:360px;width:100%;margin:8vh auto 0;text-align:center}
+#login #big2{width:144px;height:120px;margin:0 auto 24px}
+#big2 .shut{opacity:0}#big2.hide .shut{opacity:1}#big2.hide .open{opacity:0}
+#login h1{font-family:"Rubik","Lexend",system-ui,sans-serif;font-size:2rem}
+#asub{margin:8px 0 32px}
+#login #auth{gap:12px}#login #auth input{width:100%;height:54px;border:2px solid transparent;border-radius:16px;background:#f3f2f8;font-size:16px;padding:0 18px}#login #auth input:focus{border-color:#14121a;background:#fff;outline:0}
+#login #auth button.go{height:56px;padding:0;border-radius:16px;margin-top:8px;font-size:1.05rem}
+#amsg{font-size:14px;font-weight:800;min-height:21px;margin:12px 0 4px}
+#swap{border:0;background:none;text-decoration:underline;font-size:14px;min-height:44px;align-self:center}
 #app:has(#login:not([hidden])) #pal,#app:has(#login:not([hidden])) #bubble,#app:has(#login:not([hidden])) #what{display:none}
-@media (max-width:600px){#app:has(#login:not([hidden])){padding:0}#login{border-radius:0;max-width:none;min-height:100dvh}}
+@media (max-width:600px){#app:has(#login:not([hidden])){padding:24px}#login{margin-top:6vh}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -179,26 +180,22 @@ let S=clean((kept&&(!seed||kept.t>=seed.t))?kept:seed||{});
 const app=document.getElementById('app');
 app.innerHTML=`
 <section id="login" hidden>
- <div class="art"><div class="brand"><button type="button" id="askl" aria-label="Chat with Penny">?</button></div>
-  <svg id="big2" class="bigface" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-   <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
-   <path class="body" d="M-4 252V196C14 92 98 40 195 40s181 52 199 156v56z"/>
-   
-   <g class="only-goal"><rect x="156" y="54" width="78" height="13" rx="6.5" fill="#14121a"/><g class="coin"><circle cx="195" cy="31" r="22" fill="#ffdd3c" stroke="#14121a" stroke-width="4"/><text x="195" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#14121a">₹</text></g></g>
-   <circle cx="148" cy="132" r="32" fill="#fff"/><circle cx="242" cy="132" r="32" fill="#fff"/>
-   <circle class="pupil" cx="148" cy="134" r="18" fill="#14121a"/><circle class="pupil" cx="242" cy="134" r="18" fill="#14121a"/>
-   <path class="m m-calm" d="M168 185q27 28 54 0" fill="none" stroke="#14121a" stroke-width="10" stroke-linecap="round"/>
-   <rect class="m m-think" x="174" y="186" width="42" height="17" rx="8.5" fill="#14121a"/>
-   <g class="m m-happy"><path d="M152 176h86c0 58-86 58-86 0z" fill="#14121a"/></g>
-  </svg></div>
- <div class="sheet">
-  <h1 id="ahead">Save a little,<br>every week</h1>
-  <div class="types" role="group" aria-label="Account"><button type="button" data-auth="signup">New here</button><button type="button" data-auth="login">Sign in</button></div>
-  <form id="auth"><label><span class="sr">Your name</span><input id="uname" maxlength="16" autocomplete="username" placeholder="Your name" required></label>
-  <label><span class="sr">Password</span><input id="upass" type="password" minlength="6" autocomplete="new-password" placeholder="Password (6 or more)" required></label>
-  <button class="go" id="enter">Create my account</button></form>
-  <p id="amsg" role="status"></p>
- </div>
+ <svg id="big2" class="bigface" data-mood="calm" viewBox="0 0 240 200" aria-hidden="true">
+  <path d="M62 70C30 34 0 70 24 90c22 14 36-14 16-20-20-4-30 30 2 46" fill="none" stroke="#14121a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="134" cy="100" r="92" fill="#ffcf33"/>
+  <g class="open"><circle cx="106" cy="82" r="22" fill="#fff"/><circle cx="162" cy="82" r="22" fill="#fff"/><circle class="pupil" cx="106" cy="83" r="12" fill="#14121a"/><circle class="pupil" cx="162" cy="83" r="12" fill="#14121a"/></g>
+  <path class="shut" d="M88 82q18 16 36 0M144 82q18 16 36 0" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
+  <path class="m m-calm" d="M114 130q20 20 40 0" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
+  <rect class="m m-think" x="120" y="130" width="28" height="12" rx="6" fill="#14121a"/>
+  <path class="m m-happy" d="M106 122h56c0 38-56 38-56 0z" fill="#14121a"/>
+ </svg>
+ <h1 id="ahead">Hi there!</h1>
+ <p id="asub" class="mute">Make an account to start saving.</p>
+ <form id="auth"><label><span class="sr">Your name</span><input id="uname" maxlength="16" autocomplete="username" placeholder="Your name" required></label>
+ <label><span class="sr">Password</span><input id="upass" type="password" minlength="6" autocomplete="new-password" placeholder="Password (6 or more)" required></label>
+ <button class="go" id="enter">Create account</button></form>
+ <p id="amsg" role="status"></p>
+ <button type="button" id="swap" data-auth="login">I already have an account</button>
 </section>
 <section id="setup" data-type="step" hidden>
  <div class="art">
@@ -467,7 +464,7 @@ function setup(){setTimeout(guide);setType(S.mode);$('sgoal').value=S.set?(S.mod
 app.querySelector('#setup .types').onclick=e=>{const b=e.target.closest('[data-type]');if(b&&b.dataset.type!==type){setType(b.dataset.type);$('sgoal').value='';preview()}};
 $('scur').addEventListener('change',()=>{setType(type);preview()});
 $('chips').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){$('sgoal').value=b.dataset.goal;preview();setTimeout(()=>mood('laugh',2500))}};
-$('big').onclick=$('big2').onclick=$('askp').onclick=$('askl').onclick=()=>openChat($('chat').hidden);
+$('big').onclick=$('big2').onclick=$('askp').onclick=()=>openChat($('chat').hidden);
 for(const k of ['sgoal','scur','sby','sstart','sdow'])$(k).addEventListener('input',preview);
 $('setup').addEventListener('input',()=>{mood('think',2500);guide()});$('setup').addEventListener('click',e=>{if(!e.target.closest('#begin')&&e.target.closest('button,input,select'))mood('think',2500);guide()});
 $('begin').onclick=()=>{const by=$('sby').value;let start=$('sstart').value||S.start;
@@ -510,8 +507,10 @@ function adopt(v){const local=read(()=>localStorage.getItem(KEY+':'+auth.id)),re
 async function refresh(){if(!auth||dirty)return;try{const v=await api('load');if(v.state&&v.state.t>S.t){S=clean(v.state);S.name=auth.name}show_(v)}catch(e){if(e.status===401)signOut()}}
 function signOut(){const t=auth?.token;if(t)api('logout').catch(()=>{});auth=null;try{localStorage.removeItem(AUTH)}catch{}location.reload()}
 
-function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create my account':'Sign in';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent='';$('ahead').innerHTML=m==='signup'?'Save a little,<br>every week':'Welcome<br>back!';guide()}
-$('auth').addEventListener('input',()=>mood('think',2000));
+function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create account':'Sign in';const n=m==='signup';$('swap').dataset.auth=n?'login':'signup';$('swap').textContent=n?'I already have an account':'Create a new account';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent='';$('ahead').textContent=n?'Hi there!':'Welcome back';$('asub').textContent=n?'Make an account to start saving.':'Sign in to see your savings.';guide()}
+$('auth').addEventListener('input',()=>mood('calm'));
+// no peeking while the password is typed
+$('upass').addEventListener('focus',()=>$('big2').classList.add('hide'));$('upass').addEventListener('blur',()=>$('big2').classList.remove('hide'));
 app.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authMode(b.dataset.auth));authMode('signup');
 $('auth').onsubmit=async e=>{e.preventDefault();$('enter').disabled=true;$('amsg').textContent='One moment…';
  try{const v=await api(mode_,{name:$('uname').value,password:$('upass').value});auth={token:v.token,id:v.id,name:v.name};try{localStorage.setItem(AUTH,JSON.stringify(auth))}catch{}$('upass').value='';$('amsg').textContent='';adopt(v);amazed()}
