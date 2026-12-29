@@ -127,6 +127,24 @@ input,select,textarea{font-size:16px}
 #shint,#preview{font-size:14px;font-weight:400;min-height:21px;margin:0 0 20px}
 #setup button.go{height:58px;padding:0;border-radius:18px}
 #when{order:2;margin-top:12px}#when summary{list-style:none;text-align:center;padding:10px}#when summary::-webkit-details-marker{display:none}
+
+/* home: one 8pt grid, stats first, then the list */
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.listhead #export{padding:8px 14px;font-size:13px;border-radius:99px;min-height:40px;flex:none}
+.stats{background:#ffcf33;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#14121a;margin-bottom:16px}
+.stats #totals{margin:0;font-size:13px;font-weight:800;line-height:1.3}.stats #totals b{display:block;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+.stats .bar{height:12px;background:#14121a1f}.stats .bar i.on{background:#14121a}
+.stats .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}.stats #change{margin:0;padding:8px 0;min-height:32px;border:0;background:none;text-decoration:underline;color:#14121a;font-size:13px;flex:none}
+.stats .badges span:not(.on){display:none}.stats .badges:not(:has(.on)){display:none}.stats .badges span.on{border:0;background:#fff;color:#14121a}
+#exp .tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+@media (max-width:600px){
+#app{padding-block:16px 144px}#main{gap:16px}.top{align-items:center}.top h1{font-size:1.15rem}#hello{font-size:12px}#bell{width:44px;height:44px;padding:0}
+#t-table .panel{border:0;padding:0;gap:12px}#listh{font-size:1.15rem}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f3f2f8;padding:4px;border-radius:16px}.filters button{border:0;background:none;border-radius:12px;min-height:40px}.filters button[aria-pressed="true"]{background:#fff;color:#14121a;box-shadow:0 1px 4px #14121a26}
+#rows{gap:8px}#rows h3{margin:8px 0 0}.line{min-height:64px;padding:8px 16px 8px 8px;gap:12px;border-width:1.5px}.line .no{width:48px;height:48px;border-radius:12px}.line:hover{transform:none}
+.line:not(.due):not(.now) .pill{display:none}.tick{width:28px;height:28px;border-width:2px;border-color:#a8a5b3}
+.boxes{grid-template-columns:repeat(5,minmax(0,1fr))}
+#app #pal{width:56px}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -186,10 +204,11 @@ app.innerHTML=`
  </div>
 </section>
 <div id="main" hidden>
-<header class="top"><div><p class="mute" id="hello" hidden></p><h1 id="title"></h1><p class="mute" id="totals"></p><button class="link" id="change">Change goal</button></div><button id="bell" aria-label="Reminders">🔔<b id="badge" hidden></b></button></header>
+<header class="top"><div><p class="mute" id="hello" hidden></p><h1 id="title"></h1></div><button id="bell" aria-label="Reminders">🔔<b id="badge" hidden></b></button></header>
 <div class="types" role="group" aria-label="View"><button data-tab="table" aria-pressed="true">Table</button><button data-tab="random" aria-pressed="false">🎲 Randomise</button><button data-tab="partner" aria-pressed="false">💞 Partner<b id="pdot" hidden> ●</b></button></div>
 <p id="added" role="status"></p>
-<div id="t-table"><section class="panel"><h2 id="listh"></h2><div class="boxes" id="boxes"></div><div id="tw"><div class="filters" id="filters" role="group" aria-label="Show weeks"></div><div id="rows"></div></div></section>
+<div id="t-table"><section class="stats" aria-label="Your progress"><p id="totals"></p><div class="bar" id="bar" aria-hidden="true"></div><div class="foot"><span id="left"></span><button id="change">Edit goal</button></div><div class="badges" id="badges"></div></section>
+<section class="panel"><div class="listhead"><h2 id="listh"></h2><button id="export" aria-haspopup="dialog">⤓ Export</button></div><div class="boxes" id="boxes"></div><div id="tw"><div class="filters" id="filters" role="group" aria-label="Show weeks"></div><div id="rows"></div></div></section>
 </div>
 <div id="t-random" hidden><h2>Pick<span id="pickw">your week</span></h2><div id="deck"></div>
  <div class="acts"><button id="nextup"><i>⤒</i>Next in line</button><button id="draw"><i>🎲</i>Randomise</button><button id="back"><i>↩</i>Undo</button></div></div>
@@ -208,12 +227,11 @@ app.innerHTML=`
  </div>
  <p id="pmsg" role="status"></p>
 </div>
-<section class="panel"><h2>Progress</h2><p id="left"></p><div class="bar" id="bar" aria-hidden="true"></div><div class="badges" id="badges"></div></section>
-<section class="panel"><h2>Take it with you</h2>
+<dialog id="exp" aria-labelledby="eh"><div class="top"><h2 id="eh">Export</h2><button id="eclose" aria-label="Close">✕</button></div>
  <div class="tiles"><button id="csv"><span>📄</span>Sheet</button><button id="off"><span>📥</span>Offline copy</button><button id="move" aria-expanded="false"><span>📱</span>Other device</button></div>
  <div id="moving" hidden><textarea id="code" rows="2" aria-label="Backup code" placeholder="Paste a code from your other device"></textarea>
  <div class="row"><button id="copy">Copy my code</button><button id="load">Load this code</button></div></div>
- <p id="msg" role="status"></p><button class="link" id="reset">Start over</button></section>
+ <p id="msg" role="status"></p><button class="link" id="reset">Start over</button></dialog>
 <dialog id="dlg" aria-labelledby="bh"><div class="top"><h2 id="bh">Reminders</h2><button id="bclose" aria-label="Close">✕</button></div>
  <div class="row"><label class="f">Start with<select id="by"><option value="date">A start date</option><option value="day">A day of the week</option></select></label>
  <label class="f" id="ld">Start date<input id="start" type="date"></label>
@@ -277,10 +295,10 @@ function render(){
  $('move').hidden=online;$('hello').hidden=!auth;if(auth&&!$('hello').firstChild){$('hello').textContent=`Hi, ${auth.name} · `;const b=document.createElement('button');b.textContent='Sign out';b.onclick=signOut;$('hello').append(b)}
  build();const bank=isBank(),N=count(),s=saved(),t=total(),c=N-unpaid().length,st=streak();
  $('title').textContent=bank?'100 box money bank':'52 week saving challenge';
- $('totals').textContent=`Saved ${money(s)} · Left ${money(t-s)}`;
+ $('totals').innerHTML=`<b>${money(s)}</b>saved of ${money(t)}`;
  deck();$('draw').hidden=c===N;
  [...$('bar').children].forEach((e,i)=>e.classList.toggle('on',i<c));
- $('left').textContent=`${c} of ${N} ${bank?'boxes filled':'weeks paid'}. Streak: ${st} ${st===1?'week':'weeks'}.`;
+ $('left').textContent=`${c} of ${N} ${bank?'boxes':'weeks'}`+(st?` · ${st} week streak 🔥`:'');
  $('badges').innerHTML=[[1,'First coin'],[.25,'Quarter way'],[.5,'Halfway hero'],[.75,'Almost there'],[2,'Champion']].map(([p,name],i)=>{const on=p===1?c>0:p===2?c===N:s/t>=p;return `<span class="c${i} ${on?'on':''}">${name}</span>`}).join('');
  $('listh').textContent=bank?'Your 100 boxes':'All 52 weeks';$('boxes').hidden=!bank;$('tw').hidden=bank;
  ids().forEach(w=>{const on=isPaid(w);
@@ -309,6 +327,8 @@ function guide(){let t;const out=!$('login').hidden;
  else t=out?(mode_==='signup'?'Hi, I am Penny! Make an account and I will keep your savings safe.':'Welcome back! Sign in to see your savings.'):$('begin').disabled?'Hi, I am Penny! Step Up or Money Bank?':'Looks good. Tap "Let’s go".';
  const fresh=t!==said;said=t;$('tip').textContent=t;if(fresh){clearTimeout(tipT);tipT=setTimeout(()=>{hushed=t;$('bubble').hidden=true},5000)}$('bubble').hidden=hushed===t||!$('chat').hidden||(tab==='random'&&!$('main').hidden)}
 app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('added').textContent='';if(innerWidth<=600)scrollTo(0,0);app.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('t-table').hidden=tab!=='table';$('t-random').hidden=tab!=='random';$('t-partner').hidden=tab!=='partner';$('pmsg').textContent='';partnerPanel();guide();if(tab==='random'&&!$('draw').hidden)draw()});
+$('export').onclick=()=>{$('msg').textContent='';$('exp').showModal()};$('eclose').onclick=()=>$('exp').close();
+$('reset').addEventListener('click',()=>setTimeout(()=>{if($('reset').textContent==='Start over')$('exp').close()}));
 $('bell').onclick=()=>{mood('think',2000);$('dlg').showModal()};$('bclose').onclick=()=>$('dlg').close();
 $('move').onclick=()=>{$('moving').hidden=!$('moving').hidden;$('move').setAttribute('aria-expanded',!$('moving').hidden)};
 // chat: Claude answers where the page can reach it, built-in answers everywhere else
@@ -320,13 +340,13 @@ function facts(){if(!$('login').hidden)return 'The user is on the sign-in screen
 function canned(q){q=q.toLowerCase();
  if(/remind|notif|bell|alert/.test(q))return 'Tap the bell at the top. Pick your day and time, then add the reminders to your calendar.';
  if(/left|saved|much|progress|remain/.test(q))return S.set?`You've saved ${money(saved())} and have ${money(total()-saved())} left.`:'Pick a goal first and I will keep count for you.';
- if(/sheet|download|offline|phone|device/.test(q))return online?'Scroll to "Take it with you" for a sheet or an offline copy.':'Scroll to "Take it with you" for a sheet, an offline copy, or a code to move to another device.';
+ if(/sheet|download|offline|phone|device/.test(q))return online?'Tap Export beside the list for a sheet or an offline copy.':'Tap Export beside the list for a sheet, an offline copy, or a code to move to another device.';
  if(/goal|change/.test(q))return 'Tap "Change goal" under the title.';
  if(!$('login').hidden&&/sign|account|password|log/.test(q))return 'Pick "New here" to make an account, or "Sign in" if you have one. Use a password of 6 or more characters.';
  if(/next|start|how|do/.test(q))return said;
  return 'I can help with your goal, progress, reminders and downloads.'}
 async function send(q){bubbleAdd(q,true);const p=bubbleAdd('…');let text='';mood('think');
- try{const sm=ai&&await ai;if(sm){const r=await sm([{role:'user',content:`You are Penny, a cheerful savings buddy inside a savings tracker. Answer in at most two short sentences. The screen has Table and Randomise tabs, a bell for reminders, and a "Take it with you" section. Current state: ${facts()}\nEarlier chat: ${history.slice(-6).join(' | ')}\nUser: ${q}`}],{cache:false});text=r.text}}catch{}
+ try{const sm=ai&&await ai;if(sm){const r=await sm([{role:'user',content:`You are Penny, a cheerful savings buddy inside a savings tracker. Answer in at most two short sentences. The screen has Table and Randomise tabs, a bell for reminders, and an Export button beside the list. Current state: ${facts()}\nEarlier chat: ${history.slice(-6).join(' | ')}\nUser: ${q}`}],{cache:false});text=r.text}}catch{}
  p.textContent=text||canned(q);mood('calm');history.push('User: '+q,'Penny: '+p.textContent);$('log').scrollTop=1e6}
 const openChat=open=>{$('chat').hidden=!open;if(open&&!$('log').children.length)bubbleAdd('Hi! '+said);guide()};
 $('pal').onclick=()=>openChat($('chat').hidden);$('shut').onclick=()=>openChat(false);
@@ -415,7 +435,7 @@ function preview(){const g=sgoal(),by=$('sby').value;$('sld').hidden=by!=='date'
  const f=v=>new Intl.NumberFormat($('scur').value==='INR'?'en-IN':'en-US',{style:'currency',currency:$('scur').value,maximumFractionDigits:0}).format(v);
  if(type==='goal'){$('begin').disabled=g<100||g>1e10;
   const kinds=g>=100&&g<=1e10?[...new Set(split(g))].sort((a,b)=>a-b):[];
-  $('preview').textContent=!g?'':g<100?`Enter at least ${f(100)}.`:g>1e10?'That goal is too large.':`100 boxes of ${f(kinds[0])} to ${f(kinds.at(-1))}`+(Object.keys(S.bank).length&&g!==S.goal?' Changing your goal clears your ticked boxes.':'')}
+  $('preview').textContent=!g?'':g<100?`Enter at least ${f(100)}.`:g>1e10?'That goal is too large.':(Object.keys(S.bank).length&&g!==S.goal?' Changing your goal clears your ticked boxes.':'')}
  else $('preview').textContent=g<1?'':`You’ll save ${f(g*SUM)} in 52 weeks`}
 function setup(){setTimeout(guide);setType(S.mode);$('sgoal').value=S.set?(S.mode==='goal'?S.goal:S.n):'';$('scur').value=S.cur;$('sby').value=S.by;$('sstart').value=S.start;$('sdow').value=due(1).getDay();preview()}
 app.querySelector('#setup .types').onclick=e=>{const b=e.target.closest('[data-type]');if(b&&b.dataset.type!==type){setType(b.dataset.type);$('sgoal').value='';preview()}};
