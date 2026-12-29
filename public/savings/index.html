@@ -93,8 +93,7 @@ input,select,textarea{font-size:16px}
 }
 
 /* goal screen: the buddy is the background */
-#setup{--sky:#6c4cf1;--body:#ffcf33;gap:0;max-width:440px;background:var(--body);color:#14121a;border-radius:32px;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
-#setup[data-type="goal"]{--sky:#2f6bff}
+#setup{--sky:#ffd1e3;--body:#ffcf33;gap:0;max-width:440px;background:var(--body);color:#14121a;border-radius:32px;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
 .art{position:relative;background:var(--sky);transition:background .3s}.brand{position:absolute;top:14px;left:18px;right:14px;display:flex;justify-content:flex-end;z-index:1}
 .brand button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--body);color:#14121a;font-weight:900;font-size:18px}
 #big{display:block;width:100%;height:250px;cursor:pointer}#big .body{fill:var(--body);transition:fill .3s}
@@ -152,7 +151,7 @@ app.innerHTML=`
   <svg id="big" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
    <path class="body" d="M-4 252V196C14 92 98 40 195 40s181 52 199 156v56z"/>
-   <g class="only-step" fill="#14121a"><circle cx="171" cy="62" r="7"/><circle cx="195" cy="62" r="7"/><circle cx="219" cy="62" r="7"/></g>
+   
    <g class="only-goal"><rect x="156" y="54" width="78" height="13" rx="6.5" fill="#14121a"/><g class="coin"><circle cx="195" cy="31" r="22" fill="#ffdd3c" stroke="#14121a" stroke-width="4"/><text x="195" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#14121a">₹</text></g></g>
    <circle cx="148" cy="132" r="32" fill="#fff"/><circle cx="242" cy="132" r="32" fill="#fff"/>
    <circle class="pupil" cx="148" cy="134" r="18" fill="#14121a"/><circle class="pupil" cx="242" cy="134" r="18" fill="#14121a"/>
