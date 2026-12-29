@@ -96,11 +96,11 @@ input,select,textarea{font-size:16px}
 #setup{--sky:#ffd1e3;--body:#ffcf33;gap:0;max-width:440px;background:var(--body);color:#14121a;border-radius:32px;overflow:hidden;font-family:"Lexend",system-ui,sans-serif}
 .art{position:relative;background:var(--sky);transition:background .3s}.brand{position:absolute;top:14px;left:18px;right:14px;display:flex;justify-content:flex-end;z-index:1}
 .brand button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--body);color:#14121a;font-weight:900;font-size:18px}
-#big{display:block;width:100%;height:228px;cursor:pointer}#big .body{fill:var(--body);transition:fill .3s}
-#big .only-step,#big .only-goal{display:none}#setup[data-type="step"] .only-step,#setup[data-type="goal"] .only-goal{display:inline}
-#big .coin{animation:drop 2.4s ease-in infinite}@keyframes drop{0%,55%{transform:none;opacity:1}85%,100%{transform:translateY(30px);opacity:0}}
-#big .pupil{transition:transform .08s}#big .m{opacity:0}#big[data-mood=calm] .m-calm,#big[data-mood=think] .m-think,#big[data-mood=wow] .m-happy,#big[data-mood=laugh] .m-happy{opacity:1}
-@media(hover:hover){#big:hover[data-mood] .m{opacity:0}#big:hover[data-mood] .m-happy{opacity:1}}
+.bigface{display:block;width:100%;height:228px;cursor:pointer}.bigface .body{fill:var(--body);transition:fill .3s}
+.bigface .only-step,.bigface .only-goal{display:none}#setup[data-type="step"] .only-step,#setup[data-type="goal"] .only-goal{display:inline}
+.bigface .coin{animation:drop 2.4s ease-in infinite}@keyframes drop{0%,55%{transform:none;opacity:1}85%,100%{transform:translateY(30px);opacity:0}}
+.bigface .pupil{transition:transform .08s}.bigface .m{opacity:0}.bigface[data-mood=calm] .m-calm,.bigface[data-mood=think] .m-think,.bigface[data-mood=wow] .m-happy,.bigface[data-mood=laugh] .m-happy{opacity:1}
+@media(hover:hover){.bigface:hover[data-mood] .m{opacity:0}.bigface:hover[data-mood] .m-happy{opacity:1}}
 .sheet{display:flex;flex-direction:column;gap:10px;padding:0 16px 20px}
 #setup h1{font-family:"Rubik","Lexend",system-ui,sans-serif;font-size:2.35rem;line-height:.98;text-transform:uppercase;letter-spacing:-.01em}
 #setup .types{background:none;padding:0;gap:8px}#setup .types button,#setup .chips button{background:#14121a14;color:#14121a;border:0}
@@ -145,6 +145,18 @@ input,select,textarea{font-size:16px}
 .boxes{grid-template-columns:repeat(5,minmax(0,1fr))}
 #app #pal{width:56px}
 }
+
+/* sign up and sign in, same look as the goal screen */
+#login{gap:0;max-width:440px;width:100%;margin:0 auto;background:#ffcf33;color:#14121a;border-radius:32px;overflow:hidden;text-align:center}
+#login .art{--sky:#ffd1e3;--body:#ffcf33}
+#login .sheet{gap:0;padding:4px 24px 24px}
+#login h1{font-family:"Rubik","Lexend",system-ui,sans-serif;font-size:2.1rem;line-height:1.05;text-transform:uppercase;margin-bottom:22px}
+#login .types{background:#14121a0f;padding:5px;gap:4px;border-radius:20px;margin-bottom:18px}#login .types button{background:none;border:0;border-radius:15px;min-height:46px;color:#14121a}#login .types button[aria-pressed="true"]{background:#14121a;color:#fff}
+#login #auth{gap:12px}#login #auth input{width:100%;height:52px;border:0;border-radius:14px;background:#fff;font-size:16px;text-align:center}
+#login #auth button.go{height:58px;padding:0;border-radius:18px;margin-top:8px;font-size:1.1rem}
+#amsg{font-size:14px;font-weight:800;min-height:21px;margin-top:12px}
+#app:has(#login:not([hidden])) #pal,#app:has(#login:not([hidden])) #bubble,#app:has(#login:not([hidden])) #what{display:none}
+@media (max-width:600px){#app:has(#login:not([hidden])){padding:0}#login{border-radius:0;max-width:none;min-height:100dvh}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -167,17 +179,31 @@ let S=clean((kept&&(!seed||kept.t>=seed.t))?kept:seed||{});
 const app=document.getElementById('app');
 app.innerHTML=`
 <section id="login" hidden>
- <header><h1>52 week saving challenge</h1><p class="mute">Sign in so your savings are kept safe.</p></header>
- <div class="types" role="group" aria-label="Account"><button type="button" data-auth="signup">New here</button><button type="button" data-auth="login">Sign in</button></div>
- <form id="auth"><label class="f">Your name<input id="uname" maxlength="16" autocomplete="username" required></label>
- <label class="f">Password (6 or more characters)<input id="upass" type="password" minlength="6" autocomplete="new-password" required></label>
- <button class="go" id="enter">Create my account</button></form>
- <p id="amsg" role="status"></p>
+ <div class="art"><div class="brand"><button type="button" id="askl" aria-label="Chat with Penny">?</button></div>
+  <svg id="big2" class="bigface" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
+   <path class="body" d="M-4 252V196C14 92 98 40 195 40s181 52 199 156v56z"/>
+   
+   <g class="only-goal"><rect x="156" y="54" width="78" height="13" rx="6.5" fill="#14121a"/><g class="coin"><circle cx="195" cy="31" r="22" fill="#ffdd3c" stroke="#14121a" stroke-width="4"/><text x="195" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#14121a">₹</text></g></g>
+   <circle cx="148" cy="132" r="32" fill="#fff"/><circle cx="242" cy="132" r="32" fill="#fff"/>
+   <circle class="pupil" cx="148" cy="134" r="18" fill="#14121a"/><circle class="pupil" cx="242" cy="134" r="18" fill="#14121a"/>
+   <path class="m m-calm" d="M168 185q27 28 54 0" fill="none" stroke="#14121a" stroke-width="10" stroke-linecap="round"/>
+   <rect class="m m-think" x="174" y="186" width="42" height="17" rx="8.5" fill="#14121a"/>
+   <g class="m m-happy"><path d="M152 176h86c0 58-86 58-86 0z" fill="#14121a"/></g>
+  </svg></div>
+ <div class="sheet">
+  <h1 id="ahead">Save a little,<br>every week</h1>
+  <div class="types" role="group" aria-label="Account"><button type="button" data-auth="signup">New here</button><button type="button" data-auth="login">Sign in</button></div>
+  <form id="auth"><label><span class="sr">Your name</span><input id="uname" maxlength="16" autocomplete="username" placeholder="Your name" required></label>
+  <label><span class="sr">Password</span><input id="upass" type="password" minlength="6" autocomplete="new-password" placeholder="Password (6 or more)" required></label>
+  <button class="go" id="enter">Create my account</button></form>
+  <p id="amsg" role="status"></p>
+ </div>
 </section>
 <section id="setup" data-type="step" hidden>
  <div class="art">
   <div class="brand"><button type="button" id="askp" aria-label="Chat with Penny">?</button></div>
-  <svg id="big" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg id="big" class="bigface" data-mood="calm" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
    <path transform="translate(10 -38)" d="M62 112C20 62-4 112 30 128c30 12 34-26 10-26-20 0-22 40 14 52" fill="none" stroke="#14121a" stroke-width="8" stroke-linecap="round"/>
    <path class="body" d="M-4 252V196C14 92 98 40 195 40s181 52 199 156v56z"/>
    
@@ -317,7 +343,7 @@ function render(){
  guide();
 }
 let moodT;
-function mood(m,ms,then){clearTimeout(moodT);$('pal').dataset.mood=m;$('big').dataset.mood=m;if(ms)moodT=setTimeout(()=>then?mood(then,1600):mood('calm'),ms)}
+function mood(m,ms,then){clearTimeout(moodT);$('pal').dataset.mood=m;app.querySelectorAll('.bigface').forEach(e=>e.dataset.mood=m);if(ms)moodT=setTimeout(()=>then?mood(then,1600):mood('calm'),ms)}
 const amazed=()=>mood('wow',800,'laugh');
 let todo=0,tab='table',said='',hushed='',mode_='signup';
 let tipT;
@@ -419,8 +445,8 @@ addEventListener('scroll',()=>{if(innerWidth<=600&&!$('bubble').hidden&&scrollY>
 // eyes follow the pointer
 function look(e){const r=$('pal').getBoundingClientRect(),dx=e.clientX-(r.left+r.width*.55),dy=e.clientY-(r.top+r.height*.45),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/160)*5;
  $('pal').querySelectorAll('ellipse[rx="3.2"]').forEach(el=>el.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
- const g=$('big').getBoundingClientRect(),x=e.clientX-(g.left+g.width/2),y=e.clientY-(g.top+g.height/2),h=Math.hypot(x,y)||1,n=Math.min(1,h/160)*11;
- $('big').querySelectorAll('.pupil').forEach(el=>el.style.transform=`translate(${x/h*n}px,${y/h*n}px)`)}
+ app.querySelectorAll('.bigface').forEach(f=>{const g=f.getBoundingClientRect(),x=e.clientX-(g.left+g.width/2),y=e.clientY-(g.top+g.height/2),h=Math.hypot(x,y)||1,n=Math.min(1,h/160)*11;
+  f.querySelectorAll('.pupil').forEach(el=>el.style.transform=`translate(${x/h*n}px,${y/h*n}px)`)})}
 addEventListener('pointermove',look,{passive:true});addEventListener('pointerdown',look,{passive:true});
 const sgoal=()=>Math.round(+$('sgoal').value)||0;
 let type='step';
@@ -441,7 +467,7 @@ function setup(){setTimeout(guide);setType(S.mode);$('sgoal').value=S.set?(S.mod
 app.querySelector('#setup .types').onclick=e=>{const b=e.target.closest('[data-type]');if(b&&b.dataset.type!==type){setType(b.dataset.type);$('sgoal').value='';preview()}};
 $('scur').addEventListener('change',()=>{setType(type);preview()});
 $('chips').onclick=e=>{const b=e.target.closest('[data-goal]');if(b){$('sgoal').value=b.dataset.goal;preview();setTimeout(()=>mood('laugh',2500))}};
-$('big').onclick=$('askp').onclick=()=>openChat($('chat').hidden);
+$('big').onclick=$('big2').onclick=$('askp').onclick=$('askl').onclick=()=>openChat($('chat').hidden);
 for(const k of ['sgoal','scur','sby','sstart','sdow'])$(k).addEventListener('input',preview);
 $('setup').addEventListener('input',()=>{mood('think',2500);guide()});$('setup').addEventListener('click',e=>{if(!e.target.closest('#begin')&&e.target.closest('button,input,select'))mood('think',2500);guide()});
 $('begin').onclick=()=>{const by=$('sby').value;let start=$('sstart').value||S.start;
@@ -484,7 +510,7 @@ function adopt(v){const local=read(()=>localStorage.getItem(KEY+':'+auth.id)),re
 async function refresh(){if(!auth||dirty)return;try{const v=await api('load');if(v.state&&v.state.t>S.t){S=clean(v.state);S.name=auth.name}show_(v)}catch(e){if(e.status===401)signOut()}}
 function signOut(){const t=auth?.token;if(t)api('logout').catch(()=>{});auth=null;try{localStorage.removeItem(AUTH)}catch{}location.reload()}
 
-function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create my account':'Sign in';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent='';guide()}
+function authMode(m){mode_=m;app.querySelectorAll('[data-auth]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.auth===m));$('enter').textContent=m==='signup'?'Create my account':'Sign in';$('upass').autocomplete=m==='signup'?'new-password':'current-password';$('amsg').textContent='';$('ahead').innerHTML=m==='signup'?'Save a little,<br>every week':'Welcome<br>back!';guide()}
 $('auth').addEventListener('input',()=>mood('think',2000));
 app.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>authMode(b.dataset.auth));authMode('signup');
 $('auth').onsubmit=async e=>{e.preventDefault();$('enter').disabled=true;$('amsg').textContent='One moment…';
