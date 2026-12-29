@@ -116,6 +116,17 @@ input,select,textarea{font-size:16px}
 #setup button.go{background:#14121a;border-color:#14121a;color:#fff;font-size:1.1rem;padding:15px}#setup button.go:disabled{opacity:.4}
 #app:has(#setup:not([hidden])) #pal,#app:has(#setup:not([hidden])) #bubble,#app:has(#setup:not([hidden])) #what{display:none}
 @media (max-width:600px){#app:has(#setup:not([hidden])){padding:0}#setup{border-radius:0;max-width:none;min-height:100dvh}}
+
+/* goal screen spacing: one column, one rhythm */
+#setup .sheet{gap:0;padding:4px 24px 24px}
+#setup h1{font-size:2.1rem;line-height:1.05;margin-bottom:28px}
+#setup .types{background:#14121a0f;padding:5px;gap:4px;border-radius:20px;margin-bottom:24px}#setup .types button{background:none;border-radius:15px;padding:10px 4px}
+#setup .types button[aria-pressed="true"]{background:#14121a;color:#fff}
+#setup .chips{gap:10px;margin-bottom:12px}#setup .chips button{background:#fff;border-radius:14px;padding:0;height:50px}#setup .chips button[aria-pressed="true"]{background:#14121a;color:#fff}
+.own{gap:0;background:#fff;border-radius:14px;align-items:center;margin-bottom:16px}#setup .own select{width:64px;background:none;border-right:2px solid #14121a14;border-radius:0;height:28px;padding:0 8px}#setup .own input{background:none;height:52px}
+#shint,#preview{font-size:14px;font-weight:400;min-height:21px;margin:0 0 20px}
+#setup button.go{height:58px;padding:0;border-radius:18px}
+#when{order:2;margin-top:12px}#when summary{list-style:none;text-align:center;padding:10px}#when summary::-webkit-details-marker{display:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -396,16 +407,16 @@ let type='step';
 const PICK={goal:[50000,100000,150000,200000],step:[10,50,100,200]};
 function setType(t){type=t;const year=t==='goal';
  app.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===t));
- $('setup').dataset.type=t;$('shint').textContent=year?'100 boxes. Fill any, any day.':'52 weeks. A little more each time.';
+ $('setup').dataset.type=t;$('shint').textContent=year?'100 boxes. Fill any, any day.':'52 weeks, a little more each time.';
  $('slabel').textContent=year?'Your yearly goal':'Your week 1 amount';$('sgoal').placeholder=year?'or type your goal':'or type week 1 amount';
- [...$('chips').children].forEach((b,i)=>{b.dataset.goal=PICK[t][i];b.textContent=PICK[t][i].toLocaleString($('scur').value==='INR'?'en-IN':'en-US')})}
+ [...$('chips').children].forEach((b,i)=>{b.dataset.goal=PICK[t][i];const v=PICK[t][i],inr=$('scur').value==='INR';b.textContent=inr&&v>=1e5?v/1e5+'L':v>=1000?v/1000+'k':v})}
 function preview(){const g=sgoal(),by=$('sby').value;$('sld').hidden=by!=='date';$('slw').hidden=by!=='day';$('begin').disabled=g<1;
  $('chips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===g));
  const f=v=>new Intl.NumberFormat($('scur').value==='INR'?'en-IN':'en-US',{style:'currency',currency:$('scur').value,maximumFractionDigits:0}).format(v);
  if(type==='goal'){$('begin').disabled=g<100||g>1e10;
   const kinds=g>=100&&g<=1e10?[...new Set(split(g))].sort((a,b)=>a-b):[];
-  $('preview').textContent=!g?'':g<100?`Enter at least ${f(100)}.`:g>1e10?'That goal is too large.':`Boxes of ${f(kinds[0])} to ${f(kinds.at(-1))}. Total ${f(g)}.`+(Object.keys(S.bank).length&&g!==S.goal?' Changing your goal clears your ticked boxes.':'')}
- else $('preview').textContent=g<1?'':`${f(g)}, then ${f(g*2)}, then ${f(g*3)}… You'll save ${f(g*SUM)}.`}
+  $('preview').textContent=!g?'':g<100?`Enter at least ${f(100)}.`:g>1e10?'That goal is too large.':`100 boxes of ${f(kinds[0])} to ${f(kinds.at(-1))}`+(Object.keys(S.bank).length&&g!==S.goal?' Changing your goal clears your ticked boxes.':'')}
+ else $('preview').textContent=g<1?'':`You’ll save ${f(g*SUM)} in 52 weeks`}
 function setup(){setTimeout(guide);setType(S.mode);$('sgoal').value=S.set?(S.mode==='goal'?S.goal:S.n):'';$('scur').value=S.cur;$('sby').value=S.by;$('sstart').value=S.start;$('sdow').value=due(1).getDay();preview()}
 app.querySelector('#setup .types').onclick=e=>{const b=e.target.closest('[data-type]');if(b&&b.dataset.type!==type){setType(b.dataset.type);$('sgoal').value='';preview()}};
 $('scur').addEventListener('change',()=>{setType(type);preview()});
