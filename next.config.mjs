@@ -19,6 +19,9 @@ const nextConfig = {
         return [
             // /lab was the first URL for the Lab page; keep old links working
             { source: "/lab", destination: "/labs", permanent: true },
+            // Cekura case studies are locked for now: remove these two lines to reopen them
+            { source: "/cekura-brand.html", destination: "/#work", permanent: false },
+            { source: "/cekura-product.html", destination: "/#work", permanent: false },
         ];
     },
 

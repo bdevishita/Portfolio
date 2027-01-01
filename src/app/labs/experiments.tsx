@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DailyLoop, TopicFlow } from "./Diagrams";
+import { Decisions, GoalTypes, PartnerLink, Penny, SavingsFlow, SavingsMath, Screens } from "./SavingsDiagrams";
 
 export type Section = {
     heading: string;
@@ -240,7 +241,7 @@ export const EXPERIMENTS: Experiment[] = [
         slug: "savings-challenge",
         title: "52 Week Saving Challenge",
         meta: "Gamified savings tracker · 2026",
-        tagline: "Pick a goal, save a little every week, and tick it off with a savings buddy and a partner by your side.",
+        tagline: "Pick a goal, save a little at a time, tick it off, and keep a partner by your side.",
         liveUrl: "/labs/savings-challenge/live",
         liveLabel: "Start saving",
         facts: [
@@ -251,20 +252,55 @@ export const EXPERIMENTS: Experiment[] = [
         ],
         sections: [
             {
-                heading: "What it is",
+                heading: "The idea",
                 paragraphs: [
-                    "The 52 week challenge is going round social media: save a little more each week, and after a year it adds up. This version keeps count for you.",
+                    "The 52 week challenge is going round social media. Pick a small amount, n. Save n in week 1, twice n in week 2, and keep stepping up until week 52.",
+                    "It starts easy and adds up to far more than it feels like. This version does the counting for you.",
                 ],
+                visual: <SavingsMath />,
+            },
+            {
+                heading: "Two ways to save",
+                paragraphs: ["Not everyone plans by the week, so the first screen asks which kind of goal you have."],
+                visual: <GoalTypes />,
             },
             {
                 heading: "How it works",
+                paragraphs: ["You can try the whole tracker without an account. An account is only needed to keep your record online or to save with a partner."],
+                visual: <SavingsFlow />,
+            },
+            {
+                heading: "The screens",
+                paragraphs: ["Designed for phones first, then opened up for the web."],
+                visual: <Screens />,
+            },
+            {
+                heading: "Saving with a partner",
                 bullets: [
-                    "Choose a weekly goal, where week 1 is one step and week 52 is fifty-two steps, or a yearly goal filled like a money bank with 100 deposits.",
-                    "Tick what you have saved. The list shows what is due, what is next and what is left.",
-                    "Stuck on what to save today? Spin the card wheel and it picks one.",
-                    "Add weekly reminders to your calendar.",
-                    "Share a 6 digit code with a partner to see each other's progress and send a nudge.",
-                    "Penny, the savings buddy, guides each step and cheers when you save.",
+                    "Share a 6 digit code. No links or invitations to manage.",
+                    "See what your partner has saved and their history.",
+                    "If they have missed a week, remind them in the app or on WhatsApp.",
+                ],
+                visual: <PartnerLink />,
+            },
+            {
+                heading: "Meet Penny",
+                paragraphs: [
+                    "Penny is the savings buddy. Its eyes follow the pointer and it reacts to what you do, and stays quiet otherwise. On larger screens you can tap it to chat.",
+                ],
+                visual: <Penny />,
+            },
+            {
+                heading: "What changed along the way",
+                paragraphs: ["The first ideas were simplified as the design was tried out."],
+                visual: <Decisions />,
+            },
+            {
+                heading: "Small things that help",
+                bullets: [
+                    "Weekly reminders that go into your own calendar.",
+                    "Export your record as a sheet or an offline copy.",
+                    "A recovery code resets a forgotten password, so no email address is needed.",
                 ],
             },
         ],
