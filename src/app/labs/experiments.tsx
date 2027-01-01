@@ -300,7 +300,7 @@ export const EXPERIMENTS: Experiment[] = [
                 bullets: [
                     "Weekly reminders that go into your own calendar.",
                     "Export your record as a sheet or an offline copy.",
-                    "A recovery code resets a forgotten password, so no email address is needed.",
+                    "Reset a forgotten password with a code, without losing your record.",
                 ],
             },
         ],
