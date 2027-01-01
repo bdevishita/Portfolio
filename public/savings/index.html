@@ -192,6 +192,7 @@ input,select,textarea{font-size:16px}
 #login #skip{align-self:center;border:0;background:none;padding:10px;margin-top:4px;font-size:.95rem;font-weight:700;color:#6b6878}
 /* phones: no chat buddy */
 @media (max-width:600px){#app #buddy,#app #askp{display:none}#app{padding-bottom:96px}.bigface{cursor:default}}
+#gcal{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#14121a;color:#fff;font-weight:800;text-decoration:none}#dlg #ics{align-self:center}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -300,7 +301,8 @@ app.innerHTML=`
 <dialog id="dlg" aria-labelledby="bh"><div class="top"><h2 id="bh">Reminders</h2><button id="bclose" aria-label="Close">✕</button></div>
  <p id="nudged" hidden></p><p id="due" aria-live="polite"></p>
  <div class="row"><label class="f">Day<select id="dow"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label><label class="f">Time<input id="time" type="time"></label></div>
- <div class="row"><button class="go" id="ics">Add to calendar</button></div>
+ <a class="btn" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a>
+ <button class="link" id="ics">Apple or other calendar</button>
  <p id="rmsg" role="status"></p>
 </dialog>
 </div>
@@ -378,6 +380,7 @@ function render(){
  $('due').textContent=c===N?'Challenge complete.':gone<0?`Your first saving day is ${nice(first)}.`:!bank&&behind>0?`🔔 You're ${behind} ${behind===1?'week':'weeks'} behind.`:days>=52?'All saving days have passed.':`Next saving day: ${nice(next)}.`;
  for(const k of ['time'])if(document.activeElement!==$(k))$(k).value=S[k];
  if(document.activeElement!==$('dow'))$('dow').value=first.getDay();
+ $('gcal').href=gcalLink();
  const fresh=days>0&&Object.values(P()).some(d=>d>=iso(due(days)));
  todo=c===N||gone<0?0:bank?(fresh?0:1):Math.max(0,behind);$('badge').textContent=todo;$('badge').hidden=!todo;$('bell').setAttribute('aria-label',todo?`Reminders, ${todo} due`:'Reminders');
  guide();
@@ -516,6 +519,10 @@ $('begin').onclick=()=>{const by=$('sby').value;let start=$('sstart').value||S.s
 $('change').onclick=()=>{mood('think',2500);setup();$('main').hidden=true;$('setup').hidden=false;guide();scrollTo(0,0)};
 for(const k of ['time'])$(k).addEventListener('input',()=>{if($(k).value==='')return;S=clean({...S,[k]:$(k).value});save()});
 $('dow').addEventListener('input',()=>{const d=new Date();d.setDate(d.getDate()+(+$('dow').value-d.getDay()+7)%7);S.start=iso(d);save()});
+// Google Calendar opens with the weekly event filled in; the person only taps Save
+function gcalLink(){const p=n=>String(n).padStart(2,'0'),at=new Date(S.start+'T'+S.time),end=new Date(+at+9e5),
+ fmt=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+ return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'52 week challenge: save this week',dates:fmt(at)+'/'+fmt(end),recur:'RRULE:FREQ=WEEKLY;COUNT=52',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone,details:'Save, then tick it off.'+(location.protocol.startsWith('http')?' '+location.origin+location.pathname:'')})}
 $('ics').onclick=()=>{const at=S.start.replaceAll('-','')+'T'+S.time.replace(':','')+'00',stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
  give('52-week-reminders.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//52 week savings//EN','BEGIN:VEVENT','UID:'+stamp+'-52week@savings','DTSTAMP:'+stamp,'DTSTART:'+at,'DURATION:PT15M','RRULE:FREQ=WEEKLY;COUNT=52','SUMMARY:52 week challenge: save this week','DESCRIPTION:Open your tracker and tick what you saved.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time to save','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar','rmsg')};
 const dlReady=window.claude?.use?window.claude.use('downloads'):null;
