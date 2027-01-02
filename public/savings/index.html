@@ -193,6 +193,7 @@ input,select,textarea{font-size:16px}
 /* phones: no chat buddy */
 @media (max-width:600px){#app #buddy,#app #askp{display:none}#app{padding-bottom:96px}.bigface{cursor:default}}
 #gcal{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#14121a;color:#fff;font-weight:800;text-decoration:none}#dlg #ics{align-self:center}
+#rows h3 b{color:var(--ink);font-weight:900}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;800;900&family=Rubik:wght@900&display=swap">
 <div id="app"></div>
@@ -428,7 +429,7 @@ function weekList(){const now=iso(new Date()),nextW=ids().find(w=>!isPaid(w)&&is
  let month='',html='';
  for(const w of ids()){const on=isPaid(w);if(show==='todo'&&on||show==='done'&&!on)continue;
   const d=due(w),m=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-  if(m!==month){month=m;const same=ids().filter(x=>due(x).toLocaleDateString('en-GB',{month:'long',year:'numeric'})===m);html+=`<h3><span>${m}</span><span>${same.filter(isPaid).length} of ${same.length} saved</span></h3>`}
+  if(m!==month){month=m;const same=ids().filter(x=>due(x).toLocaleDateString('en-GB',{month:'long',year:'numeric'})===m);html+=`<h3><span>${m} · <b>${money(same.reduce((t,x)=>t+amt(x),0))}</b></span><span>${same.filter(isPaid).length} of ${same.length} saved</span></h3>`}
   const [cls,tag]=on?['on','Saved']:iso(d)<now?['due','Due']:w===nextW?['now','Next']:['','Upcoming'];
   html+=`<label class="line ${cls}"><span class="no c${w%6}">${w}</span><span class="info"><b>${money(amt(w))}</b><small>Week ${w} · ${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</small></span><span class="pill">${tag}</span><input class="tick" type="checkbox" data-w="${w}" ${on?'checked':''} aria-label="Week ${w} saved"></label>`}
  $('rows').innerHTML=html||`<p class="mute">${show==='done'?'Nothing saved yet. Tap a week once you have.':'Every week is saved.'}</p>`;
