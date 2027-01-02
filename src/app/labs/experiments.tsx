@@ -277,7 +277,7 @@ export const EXPERIMENTS: Experiment[] = [
             {
                 heading: "Saving with a partner",
                 bullets: [
-                    "Share a 6 digit code. No links or invitations to manage.",
+                    "Share a 6 digit code. Your partner approves the request, and only then do you see each other.",
                     "See what your partner has saved and their history.",
                     "If they have missed a week, remind them in the app or on WhatsApp.",
                 ],

@@ -72,14 +72,47 @@ function session(id: string, user: User) {
     return token;
 }
 
+// Partners see each other only when both have chosen each other.
+// requests/{id}.json lists the people waiting for {id} to approve them.
+const requestKey = (id: string) => `requests/${id}.json`;
+const asking = async (id: string) => (await read<string[]>(requestKey(id))) || [];
+
+async function ask(from: string, to: string) {
+    const list = await asking(to);
+    if (!list.includes(from)) await write(requestKey(to), [from, ...list].slice(0, 5));
+}
+
+async function answered(from: string, to: string) {
+    const list = await asking(to);
+    if (list.includes(from)) await write(requestKey(to), list.filter((x) => x !== from));
+}
+
+/** Stops `other` from pointing at `id`, if they do */
+async function drop(other: string, id: string) {
+    const them = await read<User>(userKey(other));
+    if (them?.partner !== id) return;
+    them.partner = null;
+    await write(userKey(other), them);
+}
+
 async function view(id: string, user: User) {
     const friend = user.partner ? await read<User>(userKey(user.partner)) : null;
+    const mutual = friend?.partner === id;
+    if (friend && !mutual) await ask(id, user.partner!);
+    const requests: { from: string; name: string }[] = [];
+    for (const from of await asking(id)) {
+        if (from === user.partner) continue;
+        const them = await read<User>(userKey(from));
+        if (them?.partner === id) requests.push({ from, name: them.name });
+    }
     const nudge = await read<{ from: string; at: number }>(`nudges/${id}.json`);
     return {
         name: user.name,
         code: user.code,
         state: user.state,
-        partner: friend ? { name: friend.name, summary: friend.summary } : null,
+        partner: friend && mutual ? { name: friend.name, summary: friend.summary } : null,
+        pending: friend && !mutual ? friend.name : null,
+        requests,
         nudge,
     };
 }
@@ -238,12 +271,45 @@ export async function POST(req: NextRequest) {
             const hit = await read<{ id: string }>(`codes/${code}.json`);
             if (!hit) return fail("No one has that code. Check it and try again.", 404);
             if (hit.id === id) return fail("That's your own code. Enter your partner's.");
+            if (user.partner && user.partner !== hit.id) {
+                await drop(user.partner, id);
+                await answered(id, user.partner);
+            }
             user.partner = hit.id;
             await write(userKey(id), user);
+            // adding someone who already added you counts as approving them
+            await answered(hit.id, id);
+            return reply(await view(id, user));
+        }
+
+        if (action === "approve" || action === "decline") {
+            const from = String(body.from || "");
+            if (!(await asking(id)).includes(from)) return fail("That request is no longer there.", 404);
+            if (action === "decline") {
+                await drop(from, id);
+                await answered(from, id);
+                return reply(await view(id, user));
+            }
+            const them = await read<User>(userKey(from));
+            if (them?.partner !== id) {
+                await answered(from, id);
+                return fail("That request is no longer there.", 404);
+            }
+            if (user.partner && user.partner !== from) {
+                await drop(user.partner, id);
+                await answered(id, user.partner);
+            }
+            user.partner = from;
+            await write(userKey(id), user);
+            await answered(from, id);
             return reply(await view(id, user));
         }
 
         if (action === "unlink") {
+            if (user.partner) {
+                await drop(user.partner, id);
+                await answered(id, user.partner);
+            }
             user.partner = null;
             await write(userKey(id), user);
             return reply(await view(id, user));
@@ -258,7 +324,8 @@ export async function POST(req: NextRequest) {
         }
 
         if (action === "nudge") {
-            if (!user.partner) return fail("Add your partner first.");
+            if (!user.partner || (await read<User>(userKey(user.partner)))?.partner !== id)
+                return fail("Your partner needs to approve you first.");
             await write(`nudges/${user.partner}.json`, { from: user.name, at: Date.now() });
             return reply({ ok: true });
         }

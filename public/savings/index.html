@@ -189,6 +189,7 @@ input,select,textarea{font-size:16px}
 @keyframes spOut{0%,94%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 #login #forgot{align-self:center;border:0;background:none;padding:8px;font-size:.9rem;text-decoration:underline;color:#6b6878}#rcode{font-size:1.5rem;letter-spacing:.06em;user-select:all;white-space:nowrap}
 #login #alt{align-self:center;border:0;background:none;padding:10px;font-size:.95rem;font-weight:800;text-decoration:underline;color:#14121a}#addm input{width:100%;height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;margin:12px 0}
+#invites{display:flex;flex-direction:column;gap:10px}.invite{border:2px solid #14121a;border-radius:20px;padding:16px;background:#fff4c7;color:#14121a;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}.invite p{margin:0;font-size:14px}.invite .row button{flex:1 1 auto}
 #login #skip{align-self:center;border:0;background:none;padding:10px;margin-top:4px;font-size:.95rem;font-weight:700;color:#6b6878}
 /* phones: no chat buddy */
 @media (max-width:600px){#app #buddy,#app #askp{display:none}#app{padding-bottom:96px}.bigface{cursor:default}}
@@ -210,7 +211,7 @@ const clean=o=>{const s={...DEF,...o};s.n=Math.max(1,Math.min(1e7,Math.round(+s.
 const read=f=>{try{return JSON.parse(f())}catch{return null}};
 // signed in on the website; an offline copy (it carries a seed) works on its own
 const online=/^https?:$/.test(location.protocol)&&!document.getElementById('seed');
-const AUTH='save52-auth';let auth=online?read(()=>localStorage.getItem(AUTH)):null,myCode='',nudge=null;
+const AUTH='save52-auth';let auth=online?read(()=>localStorage.getItem(AUTH)):null,myCode='',nudge=null,pending='',requests=[],shownInvites='';
 // guests can try everything; an account is only needed to save it online or share with a partner
 const GUEST='save52-guest';let guest=!!(online&&!auth&&read(()=>localStorage.getItem(GUEST))),asking=false;
 let mail=false,pw=''; // email reset is on only once the server has a mail service
@@ -273,6 +274,7 @@ app.innerHTML=`
 <div id="main" hidden>
 <header class="top"><div><p class="mute" id="hello" hidden></p><h1 id="title"></h1></div><button id="bell" aria-label="Reminders">🔔<b id="badge" hidden></b></button></header>
 <div class="types" role="group" aria-label="View"><button data-tab="table" aria-pressed="true">Table</button><button data-tab="random" aria-pressed="false">🎲 Randomise</button><button data-tab="partner" aria-pressed="false">💞 Partner<b id="pdot" hidden> ●</b></button></div>
+<section id="invites" aria-live="polite" hidden></section>
 <p id="added" role="status"></p>
 <div id="t-table"><section class="stats" aria-label="Your progress"><p id="totals"></p><div class="bar" id="bar" aria-hidden="true"></div><div class="foot"><span id="left"></span><button id="change">Edit goal</button></div><div class="badges" id="badges"></div></section>
 <section class="panel"><div class="listhead"><h2 id="listh"></h2><button id="export" aria-haspopup="dialog">⤓ Export</button></div><div class="boxes" id="boxes"></div><div id="tw"><div class="filters" id="filters" role="group" aria-label="Show weeks"></div><div id="rows"></div></div></section>
@@ -284,7 +286,8 @@ app.innerHTML=`
  <div id="ponline">
   <section class="panel"><h2>Your code</h2><p class="bigcode" id="mycode">······</p>
    <div class="row"><button class="go" id="copycode">Copy code</button><button id="fresh">Get a new code</button></div>
-   <p class="mute">Anyone with this code can see your goal and saving history.</p></section>
+   <p class="mute">Nothing is shared until you both agree.</p></section>
+  <section class="panel" id="pwait" hidden><h2 id="wh"></h2><p class="mute">You will see each other once they approve you.</p><button class="link" id="pcancel">Cancel request</button></section>
   <section class="panel" id="pnone"><h2>Add your partner</h2><div class="row"><label class="f">Their 6 digit code<input id="theirs" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></label><button class="go" id="padd">Add</button></div></section>
   <div class="pair" id="versus"></div>
   <section class="panel" id="nudge" hidden><h2 id="nh"></h2><textarea id="nmsg" rows="3" aria-label="Reminder message"></textarea>
@@ -443,7 +446,7 @@ function missed(p){const today=new Date();today.setHours(0,0,0,0);const first=ne
 let nudged='';
 function partnerPanel(){const p=S.partner,short=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  $('plocal').hidden=!!auth;$('ponline').hidden=!auth;$('psign').hidden=!online;$('pwhy').textContent=online?"Create a free account to get your 6 digit code and see your partner's savings.":"Partner sharing works on the website when you're signed in.";$('mycode').textContent=myCode||'······';
- $('pnone').hidden=!!p;$('premove').hidden=!p;$('nudge').hidden=!p||p.c>=p.n;$('pdot').hidden=!p||!missed(p);
+ $('pnone').hidden=!!p||!!pending;$('pwait').hidden=!pending;$('wh').textContent=`Waiting for ${pending}`;invitePanel();$('premove').hidden=!p;$('nudge').hidden=!p||p.c>=p.n;$('pdot').hidden=!requests.length&&(!p||!missed(p));
   history_(p);
  $('versus').hidden=!p;if(!p){$('versus').innerHTML='';return}
  $('versus').innerHTML=[[{...mySnap(),name:'You'},'c1'],[p,'c2']].map(([x,c])=>{const f=v=>new Intl.NumberFormat(x.cur==='INR'?'en-IN':'en-US',{style:'currency',currency:x.cur,maximumFractionDigits:0}).format(v),pct=Math.min(100,Math.floor(x.saved/x.total*100)),m=missed(x);
@@ -549,7 +552,7 @@ function queue(){if(!auth)return;dirty=true;clearTimeout(pushT);pushT=setTimeout
 async function push(){if(!auth||!dirty)return;dirty=false;
  try{await api('save',{state:{...S,partner:null},summary:S.set?mySnap():null})}
  catch(e){dirty=true;if(e.status===401)return signOut();$('msg').textContent="Not saved online yet. We'll try again.";pushT=setTimeout(push,5000)}}
-function take(v){myCode=v.code;nudge=v.nudge;S.partner=v.partner?.summary?snap({...v.partner.summary,name:v.partner.name}):null;
+function take(v){myCode=v.code;nudge=v.nudge;pending=v.pending||'';requests=v.requests||[];S.partner=v.partner?.summary?snap({...v.partner.summary,name:v.partner.name}):null;
  $('nudged').hidden=!nudge;if(nudge)$('nudged').textContent=`🔔 ${nudge.from} reminded you to save.`;
  return v.partner&&!S.partner?`${v.partner.name} hasn't picked a goal yet.`:''}
 function show_(v){const wait=take(v);render();if(nudge){$('badge').textContent=todo+1;$('badge').hidden=false}if(wait&&tab==='partner')$('pmsg').textContent=wait}
@@ -597,7 +600,14 @@ $('msave').onclick=async()=>{try{await api('email',{email:$('newmail').value,pas
 $('rec').addEventListener('cancel',e=>e.preventDefault());$('rdone').onclick=()=>$('rec').close();
 $('rcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rcode').textContent);$('rcmsg').textContent='Copied.'}catch{$('rcmsg').textContent='Press and hold the code to copy it.'}};
 const partnerCall=async(action,data,ok)=>{try{const wait=take(await api(action,data));render();$('pmsg').textContent=wait||ok||''}catch(e){$('pmsg').textContent=e.message}};
-$('padd').onclick=()=>partnerCall('link',{code:$('theirs').value.trim()},'Partner added.').then(()=>{$('theirs').value=''});
+$('padd').onclick=()=>partnerCall('link',{code:$('theirs').value.trim()},'').then(()=>{$('theirs').value=''});
+// someone added you: nothing is shared until you approve
+function invitePanel(){const box=$('invites'),key=requests.map(q=>q.from).join();box.hidden=!auth||!requests.length;
+ if(key===shownInvites)return;shownInvites=key;
+ box.innerHTML=requests.map(q=>`<div class="invite"><b>🔔 ${esc(q.name)} wants to be your partner</b><p>Approve to see each other's savings.${S.partner?` This replaces ${esc(S.partner.name)}.`:''}</p><div class="row"><button class="go" data-ok="${esc(q.from)}">Approve as partner</button><button data-no="${esc(q.from)}">Decline</button></div></div>`).join('')}
+$('invites').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.ok;
+ partnerCall(ok?'approve':'decline',{from:ok||b.dataset.no},ok?'Partner approved.':'Request declined.').then(()=>{if(ok)amazed()})};
+$('pcancel').onclick=()=>partnerCall('unlink',{},'Request cancelled.');
 $('premove').onclick=()=>partnerCall('unlink',{},'Partner removed.');
 $('fresh').onclick=()=>partnerCall('newcode',{},'New code ready. The old one no longer works.');
 $('copycode').onclick=async()=>{try{await navigator.clipboard.writeText(myCode);$('pmsg').textContent='Code copied.'}catch{$('pmsg').textContent='Your code is '+myCode}};
