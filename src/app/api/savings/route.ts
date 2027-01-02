@@ -105,7 +105,7 @@ async function view(id: string, user: User) {
         const them = await read<User>(userKey(from));
         if (them?.partner === id) requests.push({ from, name: them.name });
     }
-    const nudge = await read<{ from: string; at: number }>(`nudges/${id}.json`);
+    const nudge = await read<{ from: string; at: number; text?: string }>(`nudges/${id}.json`);
     return {
         name: user.name,
         code: user.code,
@@ -326,7 +326,8 @@ export async function POST(req: NextRequest) {
         if (action === "nudge") {
             if (!user.partner || (await read<User>(userKey(user.partner)))?.partner !== id)
                 return fail("Your partner needs to approve you first.");
-            await write(`nudges/${user.partner}.json`, { from: user.name, at: Date.now() });
+            const text = String(body.text || "").trim().slice(0, 240);
+            await write(`nudges/${user.partner}.json`, { from: user.name, at: Date.now(), text });
             return reply({ ok: true });
         }
 

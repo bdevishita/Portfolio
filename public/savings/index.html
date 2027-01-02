@@ -75,7 +75,7 @@ textarea{width:100%;font-size:12px}
 @media(hover:hover){#pal:hover[data-mood] .pose{opacity:0}#pal:hover[data-mood] .p-smile{opacity:1}}#pal:focus-visible[data-mood] .pose{opacity:0}#pal:focus-visible[data-mood] .p-smile{opacity:1}
 #login{display:flex;flex-direction:column;gap:16px;max-width:380px;width:100%;margin:6vh auto 0;text-align:center}#auth{display:flex;flex-direction:column;gap:12px}#auth label.f{text-align:left;flex:none}#auth input{font-size:16px}#auth button{padding:14px}
 .bigcode{font-size:2.6rem;font-weight:900;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums}
-#ponline{display:flex;flex-direction:column;gap:14px}#hello button{border:0;background:none;padding:0 4px;font-size:12px;text-decoration:underline;color:var(--mute)}#nudged{background:#ffe3e0;color:#8c1d16;border-radius:14px;padding:10px 12px;font-weight:800}
+#ponline{display:flex;flex-direction:column;gap:14px}#hello button{border:0;background:none;padding:0 4px;font-size:12px;text-decoration:underline;color:var(--mute)}#nsent:empty{display:none}#nsent{font-weight:700}
 .hero.rolling .sum,.hero.rolling .head span{opacity:.45;filter:blur(.5px)}.hero.land .sum{animation:land .5s cubic-bezier(.2,1.4,.4,1)}@keyframes land{from{transform:translateY(.12em) scale(.98)}}
 @media (max-width:600px){
 input,select,textarea{font-size:16px}
@@ -275,6 +275,7 @@ app.innerHTML=`
 <header class="top"><div><p class="mute" id="hello" hidden></p><h1 id="title"></h1></div><button id="bell" aria-label="Reminders">🔔<b id="badge" hidden></b></button></header>
 <div class="types" role="group" aria-label="View"><button data-tab="table" aria-pressed="true">Table</button><button data-tab="random" aria-pressed="false">🎲 Randomise</button><button data-tab="partner" aria-pressed="false">💞 Partner<b id="pdot" hidden> ●</b></button></div>
 <section id="invites" aria-live="polite" hidden></section>
+<section id="reminded" class="invite" aria-live="polite" hidden><b id="rfrom"></b><p id="rtext"></p><div class="row"><button class="go" id="gotit">Got it</button></div></section>
 <p id="added" role="status"></p>
 <div id="t-table"><section class="stats" aria-label="Your progress"><p id="totals"></p><div class="bar" id="bar" aria-hidden="true"></div><div class="foot"><span id="left"></span><button id="change">Edit goal</button></div><div class="badges" id="badges"></div></section>
 <section class="panel"><div class="listhead"><h2 id="listh"></h2><button id="export" aria-haspopup="dialog">⤓ Export</button></div><div class="boxes" id="boxes"></div><div id="tw"><div class="filters" id="filters" role="group" aria-label="Show weeks"></div><div id="rows"></div></div></section>
@@ -291,7 +292,7 @@ app.innerHTML=`
   <section class="panel" id="pnone"><h2>Add your partner</h2><div class="row"><label class="f">Their 6 digit code<input id="theirs" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></label><button class="go" id="padd">Add</button></div></section>
   <div class="pair" id="versus"></div>
   <section class="panel" id="nudge" hidden><h2 id="nh"></h2><textarea id="nmsg" rows="3" aria-label="Reminder message"></textarea>
-   <div class="row"><button class="go" id="inapp">Remind in app</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a></div></section>
+   <div class="row"><button class="go" id="inapp">Remind in app</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a></div><p class="mute" id="nsent" role="status"></p></section>
   <section class="panel" id="past" hidden><h2 id="ph"></h2><div id="hist"></div><button class="link" id="more"></button></section>
   <button class="link" id="premove" hidden>Remove partner</button>
  </div>
@@ -303,7 +304,7 @@ app.innerHTML=`
  <div class="row"><button id="copy">Copy my code</button><button id="load">Load this code</button></div></div>
  <p id="msg" role="status"></p><button class="link" id="reset">Start over</button></dialog>
 <dialog id="dlg" aria-labelledby="bh"><div class="top"><h2 id="bh">Reminders</h2><button id="bclose" aria-label="Close">✕</button></div>
- <p id="nudged" hidden></p><p id="due" aria-live="polite"></p>
+ <p id="due" aria-live="polite"></p>
  <div class="row"><label class="f">Day<select id="dow"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label><label class="f">Time<input id="time" type="time"></label></div>
  <a class="btn" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a>
  <button class="link" id="ics">Apple or other calendar</button>
@@ -386,7 +387,8 @@ function render(){
  if(document.activeElement!==$('dow'))$('dow').value=first.getDay();
  $('gcal').href=gcalLink();
  const fresh=days>0&&Object.values(P()).some(d=>d>=iso(due(days)));
- todo=c===N||gone<0?0:bank?(fresh?0:1):Math.max(0,behind);$('badge').textContent=todo;$('badge').hidden=!todo;$('bell').setAttribute('aria-label',todo?`Reminders, ${todo} due`:'Reminders');
+ todo=c===N||gone<0?0:bank?(fresh?0:1):Math.max(0,behind);const alerts=todo+(nudge?1:0);$('badge').textContent=alerts;$('badge').hidden=!alerts;$('bell').setAttribute('aria-label',todo?`Reminders, ${todo} due`:'Reminders');
+ $('reminded').hidden=!auth||!nudge;if(nudge){$('rfrom').textContent=`🔔 ${nudge.from} reminded you to save`;$('rtext').textContent=nudge.text||'';$('rtext').hidden=!nudge.text}
  guide();
 }
 let moodT;
@@ -553,9 +555,8 @@ async function push(){if(!auth||!dirty)return;dirty=false;
  try{await api('save',{state:{...S,partner:null},summary:S.set?mySnap():null})}
  catch(e){dirty=true;if(e.status===401)return signOut();$('msg').textContent="Not saved online yet. We'll try again.";pushT=setTimeout(push,5000)}}
 function take(v){myCode=v.code;nudge=v.nudge;pending=v.pending||'';requests=v.requests||[];S.partner=v.partner?.summary?snap({...v.partner.summary,name:v.partner.name}):null;
- $('nudged').hidden=!nudge;if(nudge)$('nudged').textContent=`🔔 ${nudge.from} reminded you to save.`;
  return v.partner&&!S.partner?`${v.partner.name} hasn't picked a goal yet.`:''}
-function show_(v){const wait=take(v);render();if(nudge){$('badge').textContent=todo+1;$('badge').hidden=false}if(wait&&tab==='partner')$('pmsg').textContent=wait}
+function show_(v){const wait=take(v);render();if(wait&&tab==='partner')$('pmsg').textContent=wait}
 function adopt(v,mine){const local=read(()=>localStorage.getItem(KEY+':'+auth.id)),remote=v.state;
  const best=local&&(!remote||local.t>remote.t)?local:remote,move=mine&&!(best&&clean(best).set);S=clean(move?mine:best||{});S.name=auth.name;hand=[];show_(v);setup();
  // what they did as a guest becomes the new account's record; an existing record is never replaced
@@ -611,8 +612,13 @@ $('pcancel').onclick=()=>partnerCall('unlink',{},'Request cancelled.');
 $('premove').onclick=()=>partnerCall('unlink',{},'Partner removed.');
 $('fresh').onclick=()=>partnerCall('newcode',{},'New code ready. The old one no longer works.');
 $('copycode').onclick=async()=>{try{await navigator.clipboard.writeText(myCode);$('pmsg').textContent='Code copied.'}catch{$('pmsg').textContent='Your code is '+myCode}};
-$('inapp').onclick=()=>api('nudge').then(()=>{$('pmsg').textContent="Reminder sent. They'll see it when they open the tracker."}).catch(e=>{$('pmsg').textContent=e.message});
-$('bclose').addEventListener('click',()=>{if(nudge){nudge=null;$('nudged').hidden=true;api('seen').catch(()=>{});render()}});
+let sentTimer;
+$('inapp').onclick=()=>{const b=$('inapp'),out=$('nsent'),say=(label,note)=>{b.textContent=label;out.textContent=note};
+ clearTimeout(sentTimer);b.disabled=true;say('Sending…','');
+ api('nudge',{text:$('nmsg').value.replace(location.origin+location.pathname,'').trim()})
+  .then(()=>{say('✓ Sent',`Message has been sent. ${S.partner?.name||'Your partner'} will see it in the app.`);sentTimer=setTimeout(()=>{b.disabled=false;say('Remind in app','')},8000)})
+  .catch(e=>{b.disabled=false;say('Remind in app',e.message)})};
+$('gotit').onclick=()=>{nudge=null;render();api('seen').catch(()=>{})};
 app.querySelector('[data-tab="partner"]').addEventListener('click',refresh);
 if(online){document.addEventListener('visibilitychange',()=>document.hidden?push():refresh());addEventListener('pagehide',push);setInterval(()=>{if(!document.hidden)refresh()},60000);
  if(auth){const local=read(()=>localStorage.getItem(KEY+':'+auth.id));if(local){S=clean(local);render();setup()}api('load').then(adopt).catch(e=>{if(e.status===401)signOut()})}}
