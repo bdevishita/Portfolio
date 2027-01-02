@@ -109,7 +109,7 @@ export function SavingsFlow() {
                 },
                 {
                     title: "Add a partner",
-                    text: "Swap 6 digit codes, see each other's progress and send a nudge.",
+                    text: "Share a 6 digit code, approve, then cheer or nudge each other.",
                     icon: icon(
                         <>
                             <circle className="ln draw" pathLength={1} cx="44" cy="40" r="22" />
@@ -126,7 +126,9 @@ const SCREENS = [
     { file: "goal", title: "Goal first", text: "One question before anything else." },
     { file: "table", title: "Table", text: "Grouped by month, with the next week marked." },
     { file: "random", title: "Randomise", text: "Only the front card moves." },
+    { file: "request", title: "Approve", text: "Nothing is shared until both say yes." },
     { file: "partner", title: "Partner", text: "Two goals side by side, with a ready nudge." },
+    { file: "reminder", title: "Reminder", text: "Your partner's message, right on top." },
 ];
 
 export function Screens() {
@@ -161,7 +163,7 @@ export function PartnerLink() {
             <div className="s52-between">
                 <span className="s52-code">4 8 2 0 1 7</span>
                 <span aria-hidden="true">⇄</span>
-                <small>share a code, send a nudge</small>
+                <small>share a code, approve, nudge</small>
             </div>
             {person("Partner", 38, "Not saved this week", true)}
             <figcaption>Each person keeps their own goal. It is not a shared pot.</figcaption>

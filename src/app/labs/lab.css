@@ -188,7 +188,7 @@
 .lab .s52-grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:4px;width:170px;max-width:100%;align-self:center}
 .lab .s52-grid i{border-radius:3px;background:var(--line)}
 .lab .s52-grid i.on{background:#12c45a}
-.lab .s52-screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.lab .s52-screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .lab .s52-screens figure{display:flex;flex-direction:column;gap:12px}
 .lab .s52-screens img{width:100%;height:auto;display:block;border-radius:22px;border:5px solid #14121a}
 .lab .s52-partner{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,36px)}
