@@ -204,3 +204,7 @@
   bottom: calc(50% + var(--eyt-size, 100px) * 0.34);
   border-radius: 14px 14px 6px 14px;
   transform-origin: bottom right;}
+
+/* loader background follows the light/dark choice */
+:root[data-theme="dark"] { --pl-bg: #0f0f0e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pl-bg: #0f0f0e; } }

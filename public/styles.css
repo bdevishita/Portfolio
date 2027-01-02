@@ -427,3 +427,14 @@ body{overflow-x:clip}
 .work .proj-text p{margin-bottom:24px}
 .proj-lock{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:9px 16px;border:1px solid #3a3a37;border-radius:999px;color:#b6b4ad;font-size:14px;font-weight:500}
 @media(max-width:700px){.work{grid-template-columns:minmax(0,1fr);padding:48px 24px}}
+
+/* one heading style across pages */
+.sec-h h2,.wh h2{font-family:var(--grot);font-weight:600;font-size:clamp(28px,3.4vw,38px);letter-spacing:-.04em;line-height:1.1;text-transform:lowercase}
+[hidden]{display:none!important}
+.bn-portrait img{width:100%;height:100%;object-fit:cover}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 40px}
+.strip figure{margin:0;min-width:0}
+.strip img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;border:1px solid var(--line)}
+.strip figcaption{margin-top:8px}
+@media(max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qa{margin-bottom:0}

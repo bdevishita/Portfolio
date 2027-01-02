@@ -25,19 +25,27 @@ const WORDS = [
   "ನಮಸ್ಕಾರ",
 ];
 const WORD_MS = 300; // time each greeting stays on screen
-const BG = "#f4efe6"; // portfolio cream
+const BG = "var(--pl-bg, #f6f5f1)"; // same background as the site
 const FG = "#2d6dc3"; // portfolio blue
-// Bricolage Grotesque is loaded in app/layout.tsx and exposed as --font-bricolage
-const FONT = 'var(--font-bricolage), "Bricolage Grotesque", system-ui, -apple-system, sans-serif';
+// Host Grotesk is loaded in app/layout.tsx
+const FONT = '"Host Grotesk", system-ui, sans-serif';
 
 export default function Preloader() {
   const [show, setShow] = useState(true);
   const [wordIndex, setWordIndex] = useState(0);
   const [dim, setDim] = useState({ w: 0, h: 0 });
+  // after the first page of a visit, play a shorter run (shared with public/loader.js)
+  const [quick, setQuick] = useState(false);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) setShow(false);
+    try {
+      setQuick(sessionStorage.getItem("pl-seen") === "1");
+      sessionStorage.setItem("pl-seen", "1");
+    } catch {
+      /* private mode: always play the full run */
+    }
     setDim({ w: window.innerWidth, h: window.innerHeight });
   }, []);
 
@@ -54,7 +62,7 @@ export default function Preloader() {
     let i = 0;
     const timer = setInterval(() => {
       i += 1;
-      if (i < WORDS.length) {
+      if (i < (quick ? 5 : WORDS.length)) {
         setWordIndex(i);
       } else {
         clearInterval(timer);
@@ -66,9 +74,9 @@ export default function Preloader() {
         if (document.readyState === "complete") finish();
         else window.addEventListener("load", finish, { once: true });
       }
-    }, WORD_MS);
+    }, quick ? 150 : WORD_MS);
     return () => clearInterval(timer);
-  }, [show]);
+  }, [show, quick]);
 
   const { w, h } = dim;
   const curved = `M0 0 L${w} 0 L${w} ${h} Q${w / 2} ${h + 300} 0 ${h} L0 0`;

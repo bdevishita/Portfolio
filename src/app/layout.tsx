@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Bricolage_Grotesque } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Preloader from "@/components/Preloader";
 import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
 
 export const metadata: Metadata = {
     title: "Ishita Dev — UI/UX Designer",
@@ -23,12 +22,16 @@ export default function RootLayout({
             <head>
                 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
                 <link rel="stylesheet" href="/character.css" />
+                {/* same typefaces as the static pages (Host Grotesk is not in this Next version's next/font) */}
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Host+Grotesk:wght@400;500;600;700&display=swap" />
             </head>
-            <body className={cn(inter.variable, bricolage.variable, "font-sans min-h-screen bg-background text-foreground tracking-tight")}>
+            <body className={cn(inter.variable, "font-sans min-h-screen bg-background text-foreground tracking-tight")}>
                 <Preloader />
                 {children}
                 {/* the square character (moods, hover card, chat popup): same file as the static pages */}
                 <Script src="/character.js" strategy="afterInteractive" />
+                {/* greetings curtain when leaving for another page */}
+                <Script src="/loader.js" strategy="afterInteractive" />
             </body>
         </html>
     );
